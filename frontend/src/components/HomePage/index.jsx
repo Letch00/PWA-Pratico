@@ -1,51 +1,41 @@
-import React, { useState } from "react";
-import styles from "./styles.module.scss";
-import { Row, Col, Container } from "reactstrap";
-import LoginForm from "../LoginForm";
-import QrRead from "../QrcodeRead";
-const HomePage = () => {
-  const [showQRCode, setQrCode] = useState(false);
-  const [dataQrCode, setDataQrCode] = useState({});
+import React from 'react';
+import Sidebar from '../sidebar';
+import Header from '../Header';
+import styles from './styles.module.scss';
+
+export default function HomePage() {
   return (
-    <Container>
-      <Row className={styles.row}>
-        {
-        /* ESTAVA SSIM ANTES DO CLAUDE
-        
-        <Col className={styles.col}>
-          <LoginForm title="Admin" role="admin" data={dataQrCode}/>
-          <div className={styles.qrContainer}>
-            {showQRCode && <QrRead setDataLogin={setDataQrCode} />}
-            {
-              <button onClick={() => setQrCode(!showQRCode)}>
-                Login with Qr Code 2222
-              </button>
-            }
+    <div className={styles.museumLayout}>
+      <Sidebar />
+
+      <main className={styles.mainContent}>
+        <Header />
+
+        <h2 className={styles.welcomeTitle}>Bem-vindo à Casa da Memória</h2>
+        <p className={styles.welcomeSubtitle}>
+          Explore a história da cidade, ao seu ritmo.
+        </p>
+
+        <div className={styles.heroBanner}>
+          <h3 className={styles.heroTitle}>UMA VIAGEM PELA MEMÓRIA DA CIDADE</h3>
+          <p className={styles.heroDesc}>
+            Histórias, objetos e pessoas que nos ligam.
+          </p>
+          <button className={styles.btnStart}>Começar visita</button>
+        </div>
+
+        <div className={styles.cardsGrid}>
+          <div className={styles.card}>
+            <h4>Salas e pontos</h4>
           </div>
-        </Col>
-        <Col>
-          <LoginForm title="User" role="user" data={dataQrCode} />
-          <div className={styles.qrContainer}>
-            {showQRCode && <QrRead setDataLogin={setDataQrCode} />}
-            {
-              <button onClick={() => setQrCode(!showQRCode)}>
-                Login with Qr Code
-              </button>
-            }
+          <div className={styles.card}>
+            <h4>Percursos guiados</h4>
           </div>
-        </Col> */}
-        <Col className={styles.col}>
-          <LoginForm title="Admin" role="admin" />
-        </Col>
-        <Col>
-          <LoginForm title="User" role="user" data={dataQrCode} />
-          <div className={styles.qrContainer}>
-            {showQRCode && <QrRead setDataLogin={setDataQrCode} />}
-            <button onClick={() => setQrCode(!showQRCode)}>Login with Qr Code</button>
+          <div className={styles.card}>
+            <h4>Desafios</h4>
           </div>
-        </Col>
-      </Row>
-    </Container>
+        </div>
+      </main>
+    </div>
   );
-};
-export default HomePage;
+}

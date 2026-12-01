@@ -1,0 +1,143 @@
+.pageLayout {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f7f5f0;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #1a2e24;
+}
+
+.mainContent {
+  flex: 1;
+  padding: 24px 40px 40px;
+  overflow-y: auto;
+}
+
+.content {
+  max-width: 1200px;
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1a2e24;
+  margin: 0 0 6px 0;
+}
+
+.subtitle {
+  font-size: 15px;
+  color: #6b7c73;
+  margin: 0 0 24px 0;
+}
+
+/* Search Bar */
+.searchBar {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 12px 18px;
+  margin-bottom: 28px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  gap: 12px;
+}
+
+.searchIcon {
+  font-size: 16px;
+  opacity: 0.5;
+}
+
+.searchInput {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 15px;
+  background: transparent;
+  color: #1a2e24;
+
+  &::placeholder {
+    color: #9aa8a0;
+  }
+}
+
+/* Cards Grid */
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  }
+}
+
+/* Imagem com tamanho FIXO (importante) */
+.imageWrapper {
+  width: 100%;
+  height: 160px;          // altura fixa
+  overflow: hidden;
+  background: #e8f0e9;
+}
+
+.cardImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;      // corta a imagem para caber sem distorcer
+  object-position: center;
+  display: block;
+}
+
+.cardBody {
+  padding: 16px 18px 20px;
+}
+
+.cardTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a2e24;
+  margin: 0 0 6px 0;
+  line-height: 1.3;
+}
+
+.cardInfo {
+  font-size: 13px;
+  color: #6b7c73;
+  margin: 0 0 12px 0;
+}
+
+.cardLink {
+  font-size: 14px;
+  font-weight: 500;
+  color: #0f766e;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .cardsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .cardsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .mainContent {
+    padding: 16px 20px;
+  }
+}

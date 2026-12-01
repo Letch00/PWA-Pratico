@@ -1,10 +1,10 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import styles from "./App.module.scss";
 import HomePage from "./components/HomePage";
-import UserPage from "./components/UserPage"
+import UserPage from "./components/UserPage";
 import AdminPage from "./components/AdminPage";
-import Header from "./components/Header";
 import ProtectedRoute from "./components/ProtectRoute";
+import Route from "./components/route";
 import { UsersProvider } from "./contexts/UsersProvider";
 import { TabProvider } from "./components/AdminPage/contexts";
 import { ToastContainer } from "react-toastify";
@@ -30,6 +30,10 @@ function App() {
       path: "/user",
       element: <UserPage />,
     },
+    {
+      path: "/route",
+      element: <Route />,
+    },
   ]);
 
   return (
@@ -37,10 +41,7 @@ function App() {
       <ThemeProvider>
         <ToastContainer />
         <UsersProvider>
-          <Header />
-          <main>
-            <RouterProvider router={router} />
-          </main>
+          <RouterProvider router={router} />
         </UsersProvider>
       </ThemeProvider>
     </div>

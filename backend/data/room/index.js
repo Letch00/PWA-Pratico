@@ -1,4 +1,4 @@
-const Rooms = require('./museum');
+const Rooms = require('./room');
 const RoomsService = require('./service');
 
 const service = RoomsService(Rooms);

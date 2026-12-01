@@ -1,15 +1,106 @@
-.row {
-    border: 1px solid black;
+.museumLayout {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f7f5f0;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #1a2e24;
 }
 
-.col {
-    border-right: 1px solid black;
+.mainContent {
+  flex: 1;
+  padding: 32px 48px 48px;
+  overflow-y: auto;
 }
 
-.qrContainer {
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-margin: 20px 0;
+.welcomeTitle {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1a2e24;
+  margin: 0 0 6px 0;
+}
+
+.welcomeSubtitle {
+  font-size: 15px;
+  color: #5a6b62;
+  margin: 0 0 28px 0;
+}
+
+.heroBanner {
+  background-color: #0f2e24;
+  border-radius: 16px;
+  padding: 40px 44px;
+  color: white;
+  margin-bottom: 28px;
+}
+
+.heroTitle {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin: 0 0 10px 0;
+  text-transform: uppercase;
+}
+
+.heroDesc {
+  font-size: 16px;
+  opacity: 0.9;
+  margin: 0 0 28px 0;
+}
+
+.btnStart {
+  background-color: #0f766e;
+  color: white;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btnStart:hover {
+  background-color: #0d9488;
+}
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.card {
+  background-color: #ffffff;
+  border-radius: 14px;
+  padding: 36px 24px;
+  text-align: center;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.card h4 {
+  font-size: 17px;
+  font-weight: 600;
+  color: #1a2e24;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .museumLayout {
+    flex-direction: column;
+  }
+
+  .mainContent {
+    padding: 24px 20px;
+  }
+
+  .cardsGrid {
+    grid-template-columns: 1fr;
+  }
 }
