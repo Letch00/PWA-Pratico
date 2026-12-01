@@ -5,6 +5,7 @@ import UserPage from "./components/UserPage";
 import AdminPage from "./components/AdminPage";
 import ProtectedRoute from "./components/ProtectRoute";
 import Route from "./components/route";
+import Shop from "./components/shop";
 import { UsersProvider } from "./contexts/UsersProvider";
 import { TabProvider } from "./components/AdminPage/contexts";
 import { ToastContainer } from "react-toastify";
@@ -33,6 +34,10 @@ function App() {
     {
       path: "/route",
       element: <Route />,
+    },
+    {
+      path: "/shop",
+      element: <Shop />,
     },
   ]);
 

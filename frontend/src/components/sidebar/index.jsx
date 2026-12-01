@@ -9,7 +9,7 @@ const menuItems = [
   { id: 'percursos', label: 'Percursos', icon: '↪', path: '/route' },
   { id: 'desafios', label: 'Desafios', icon: '◆', path: '/desafios' },
   { id: 'satisfacao', label: 'Satisfação', icon: '♡', path: '/satisfacao' },
-  { id: 'loja', label: 'Loja', icon: '▣', path: '/loja' },
+  { id: 'loja', label: 'Loja', icon: '▣', path: '/shop' },
   { id: 'encomendas', label: 'Encomendas', icon: '☰', path: '/encomendas' },
   { id: 'mensagens', label: 'Mensagens', icon: '○', path: '/mensagens' },
   { id: 'equipa', label: 'Equipa', icon: '△', path: '/equipa' },
