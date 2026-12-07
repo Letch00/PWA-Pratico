@@ -3,12 +3,33 @@ const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 
 function UserService(UserModel) {
-  return { createToken, verifyToken, findUser, autorize };
+  return { createToken, verifyToken, findUser, autorize ,create,update};
+
+function create(user) {
+    return createPassword(user).then((hashPassword, err) => {
+      if (err) {
+        return Promise.reject("Not saved the user");
+      }
+
+      let newUserWithPassword = {
+        ...user,
+        password: hashPassword,
+      };
+
+      let newUser = UserModel(newUserWithPassword);
+      return save(newUser);
+    });
+  }
 
   function createToken(user) {
-    const token = jwt.sign({ id: user._id, name: user.name, role: user.role }, config.secret, {
-      expiresIn: config.expiresPassword,
-    });
+    let token = jwt.sign(
+      { id: user._id, name: user.name, role: user.role.scope },
+      config.secret,
+      {
+        expiresIn: config.expiresPassword,
+      },
+    );
+
     return { auth: true, token };
   }
 
@@ -17,6 +38,21 @@ function UserService(UserModel) {
       jwt.verify(token, config.secret, (err, decoded) => {
         if (err) return reject();
         resolve(decoded);
+      });
+    });
+  }
+
+  function save(model) {
+    return new Promise(function (resolve, reject) {
+      // do a thing, possibly async, then…
+      model.save(function (err) {
+        console.log(err)
+        if (err) reject("There is a problema with register");
+
+        resolve({
+          message: "User saved",
+          user: model,
+        });
       });
     });
   }
@@ -33,6 +69,17 @@ function UserService(UserModel) {
       );
     });
   }
+  function update(id, user) {
+    console.log("user", user);
+    return new Promise(function (resolve, reject) {
+      console.log("user", user);
+      UserModel.findByIdAndUpdate(id, user, function (err, userUpdated) {
+        if (err) reject("Dont updated User");
+        resolve(userUpdated);
+      });
+    });
+  }
+
 
   // uso: router.get("/x", Autorize(["admin", "manager"]), ...)
   function autorize(scopes) {
