@@ -10,11 +10,9 @@ module.exports = (req, res, next) => {
 
   Users.verifyToken(token)
     .then((decoded) => {
+      console.log("TOKEN LIDO PELO SERVIDOR:", decoded); // <-- Vê o que sai no terminal!
       req.id = decoded.id;
       req.roleUser = decoded.role;
       next();
-    })
-    .catch(() => {
-      res.status(401).send({ auth: false, message: 'Not authorized' })
     })
 };

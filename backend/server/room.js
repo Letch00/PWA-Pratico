@@ -35,6 +35,25 @@ function RoomRouter() {
         });
     });
 
+  function findAll(pagination = { page: 1, limit: 10, skip: 0 }) {
+    const { page, limit, skip } = pagination;
+
+    return Promise.all([
+      RoomModel.find({}).skip(skip).limit(limit).sort({ _id: 1 }),
+      RoomModel.countDocuments({}),
+    ]).then(([rooms, total]) => ({
+      rooms,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+        hasNext: page * limit < total,
+        hasPrev: page > 1,
+      },
+    }));
+  }
+
   router.route("/:roomId").get(function (req, res) {
     Rooms.find(req.params.roomId)
       .then((room) => {

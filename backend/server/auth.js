@@ -23,6 +23,36 @@ function AuthRouter() {
       });
   });
 
+    router.route("/register").post(function (req, res, next) {
+    const body = req.body;
+
+    const newUser = {
+      name: body.name,
+      email: body.email,
+      password: body.password,
+      status: "pending",
+      role: {
+        name: "Utilizador",
+        scope: "utilizador",
+      },
+    };
+
+    Users.create(newUser)
+      .then((user) => {
+        res.status(201).send({
+          auth: false,
+          message: "Conta criada. Aguarda aprovação do Administrador.",
+          user: { id: user._id, name: user.name, status: user.status },
+        });
+      })
+      .catch((err) => {
+        res.status(500).send(err);
+        next();
+      });
+  });
+
+
+
   router.use(cookieParser());
   router.use(VerifyToken);
 

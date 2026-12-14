@@ -3,14 +3,40 @@ const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 
 function UserService(UserModel) {
-  return { createToken, verifyToken, findUser, autorize };
+  return {
+    create,
+    createToken,
+    verifyToken,
+    findUser,
+    findAll,
+    update,
+    findUserById,
+    autorize,
+  };
 
-  function createToken(user) {
-    const token = jwt.sign({ id: user._id, name: user.name, role: user.role }, config.secret, {
-      expiresIn: config.expiresPassword,
-    });
-    return { auth: true, token };
+  function create(user) {
+    return bcrypt
+      .hash(user.password, config.saltRounds || 10)
+      .then((hashedPassword) => {
+        const newUser = new UserModel({
+          ...user,
+          password: hashedPassword,
+        });
+        return newUser.save();
+      });
   }
+
+function createToken(user) {
+  const roleScope = user.role && user.role.scope ? user.role.scope : user.role;
+
+  const token = jwt.sign(
+    { id: user._id, name: user.name, role: roleScope },
+    config.secret,
+    { expiresIn: config.expiresPassword }
+  );
+  return { auth: true, token };
+}
+
 
   function verifyToken(token) {
     return new Promise((resolve, reject) => {
@@ -21,22 +47,55 @@ function UserService(UserModel) {
     });
   }
 
-  function findUser({ name, password, isQrCode }) {
-    return UserModel.findOne({ name }).then((user) => {
+  function findUser({ email, password, isQrCode }) {
+    return UserModel.findOne({ email }).then((user) => {
       if (!user) return Promise.reject("This data is wrong");
 
-      if (isQrCode) {
-        return user.password === password ? user : Promise.reject("User not valid");
+      if (user.status !== "active") {
+        return Promise.reject("Conta pendente de aprovação pelo Administrador");
       }
-      return bcrypt.compare(password, user.password).then((match) =>
-        match ? user : Promise.reject("User not valid")
-      );
+
+      if (isQrCode) {
+        return user.password === password
+          ? user
+          : Promise.reject("User not valid");
+      }
+      return bcrypt
+        .compare(password, user.password)
+        .then((match) => (match ? user : Promise.reject("User not valid")));
     });
   }
 
-  // uso: router.get("/x", Autorize(["admin", "manager"]), ...)
-  function autorize(scopes) {
+
+  function findAll({ pagination }) {
+    const { limit, skip } = pagination;
+    return Promise.all([
+      UserModel.find({}, { password: 0 }).skip(skip).limit(limit),
+      UserModel.countDocuments(),
+    ]).then(([users, total]) => ({
+      users,
+      pagination: {
+        pageSize: limit,
+        page: Math.floor(skip / limit),
+        hasMore: skip + limit < total,
+        total,
+      },
+    }));
+  }
+
+  function update(id, values) {
+    return UserModel.findByIdAndUpdate(id, values, { new: true });
+  }
+
+  function findUserById(id) {
+    return UserModel.findById(id, { password: 0 });
+  }
+
+function autorize(scopes) {
     return (req, res, next) => {
+      console.log("1. SCOPES PERMITIDOS:", scopes);
+      console.log("2. ROLE QUE CHEGOU DO TOKEN:", req.roleUser);
+
       if (scopes.includes(req.roleUser)) {
         next();
       } else {

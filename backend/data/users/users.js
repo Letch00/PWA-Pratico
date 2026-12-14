@@ -1,11 +1,21 @@
 const mongoose = require('mongoose');
+const scopes = require('./scopes');
+
+const RoleSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  scope: {
+    type: String,
+    enum: [scopes.Admin, scopes.Gestor, scopes.Utilizador],
+    required: true
+  }
+});
 
 const userSchema = new mongoose.Schema({
-  name: { type: String, required: true, unique: true },
-  email: String,
+  name: { type: String, required: true },
+  email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
-  role: { type: String, default: 'user' },
-  status: { type: String, default: 'pending' } // pending ou active; o registo público cria contas pendentes que o administrador aprova |
+  role: { type: RoleSchema, default: { name: "Utilizador", scope: scopes.Utilizador } },
+  status: { type: String, enum: ['pending', 'active'], default: 'pending' }
 });
 
 module.exports = mongoose.model('User', userSchema);
