@@ -6,8 +6,11 @@ const socketIo = require("socket.io");
 const config = require('./config');
 const hostname = "127.0.0.1";
 const port = 3000;
+const cors = require("cors");
 let router = require('./router');
 var app = express();
+
+app.use(cors());
 
 mongoose
   .connect(config.db)

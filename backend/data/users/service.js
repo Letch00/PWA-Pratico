@@ -30,7 +30,7 @@ function createToken(user) {
   const roleScope = user.role && user.role.scope ? user.role.scope : user.role;
 
   const token = jwt.sign(
-    { id: user._id, name: user.name, role: roleScope },
+    { id: user._id, username: user.username, role: roleScope },
     config.secret,
     { expiresIn: config.expiresPassword }
   );
@@ -47,8 +47,8 @@ function createToken(user) {
     });
   }
 
-  function findUser({ email, password, isQrCode }) {
-    return UserModel.findOne({ email }).then((user) => {
+  function findUser({ username, password, isQrCode }) {
+    return UserModel.findOne({ username }).then((user) => {
       if (!user) return Promise.reject("This data is wrong");
 
       if (user.status !== "active") {

@@ -10,7 +10,7 @@ module.exports = (req, res, next) => {
 
   Users.verifyToken(token)
     .then((decoded) => {
-      console.log("TOKEN LIDO PELO SERVIDOR:", decoded); // <-- Vê o que sai no terminal!
+      console.log("TOKEN LIDO PELO SERVIDOR:", decoded);
       req.id = decoded.id;
       req.roleUser = decoded.role;
       next();

@@ -4,6 +4,9 @@ let PointAPI = require('./server/pointOfInterest');
 let VisitsAPI = require('./server/visits');
 let OrderAPI = require('./server/order');
 let UsersAPI = require('./server/users')
+let RouteAPI = require('./server/route');
+
+
 const express = require('express');
 
 function init (io) {
@@ -15,6 +18,7 @@ function init (io) {
     api.use('/points', PointAPI());
     api.use('/visits', VisitsAPI());
     api.use('/orders', OrderAPI(io));
+    api.use('/routes', RouteAPI());
 
     return api;
 

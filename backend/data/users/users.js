@@ -11,8 +11,9 @@ const RoleSchema = new mongoose.Schema({
 });
 
 const userSchema = new mongoose.Schema({
-  name: { type: String, required: true },
+  username: { type: String, required: true, unique: true },
   email: { type: String, required: true, unique: true },
+  phoneNumber: { type: String, required: true },
   password: { type: String, required: true },
   role: { type: RoleSchema, default: { name: "Utilizador", scope: scopes.Utilizador } },
   status: { type: String, enum: ['pending', 'active'], default: 'pending' }
