@@ -1,0 +1,182 @@
+.museumLayout {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f2ea;
+}
+
+.mainContent {
+  flex: 1;
+  padding: 0 32px 32px;
+}
+
+.pageHeader {
+  margin: 24px 0 20px;
+}
+
+.pageTitle {
+  font-size: 26px;
+  font-weight: 700;
+  color: #1f2d27;
+  margin: 0;
+}
+
+.pageSubtitle {
+  font-size: 13px;
+  color: #7a8a82;
+  margin: 4px 0 0;
+}
+
+/* ---------- Cartões de estatísticas ---------- */
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.statCard {
+  background: #fff;
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.statLabel {
+  font-size: 12px;
+  color: #8a9a92;
+  font-weight: 500;
+}
+
+.statValue {
+  font-size: 26px;
+  font-weight: 700;
+  color: #1f2d27;
+}
+
+.statHint {
+  font-size: 11px;
+  color: #7a8a82;
+}
+
+/* ---------- Painéis ---------- */
+.panel {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+.panelTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1f2d27;
+  margin: 0 0 12px;
+}
+
+/* ---------- Feedback ---------- */
+.feedbackList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.feedbackRow {
+  display: flex;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #eef1ee;
+  font-size: 13px;
+
+  &:last-child { border-bottom: none; }
+}
+
+.feedbackLeft {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 200px;
+  flex-shrink: 0;
+}
+
+.feedbackDate {
+  color: #3a4a42;
+  font-weight: 500;
+}
+
+.feedbackDot {
+  color: #b0bdb6;
+}
+
+.stars {
+  display: inline-flex;
+  gap: 2px;
+  font-size: 14px;
+}
+
+.starFilled { color: #2e7d5b; }
+.starEmpty  { color: #cfd8d3; }
+
+.feedbackComment {
+  flex: 1;
+  color: #4a5a52;
+}
+
+.feedbackSession {
+  color: #2e7d5b;
+  font-weight: 500;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* ---------- Encomendas ---------- */
+.ordersList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.orderRow {
+  display: flex;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #eef1ee;
+  font-size: 13px;
+
+  &:last-child { border-bottom: none; }
+}
+
+.orderLeft {
+  width: 260px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.orderId {
+  font-weight: 700;
+  color: #1f2d27;
+}
+
+.orderDot { color: #b0bdb6; }
+
+.orderCustomer { color: #4a5a52; }
+
+.orderMiddle {
+  flex: 1;
+  color: #7a8a82;
+}
+
+.orderStatus {
+  font-weight: 500;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.confirmed { color: #2e7d5b; }
+.ready     { color: #3a7ca5; }
+.delivered { color: #6b7b74; }

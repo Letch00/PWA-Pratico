@@ -1,8 +1,9 @@
 import React from "react";
 
 const context = {
+    isLogged: false,
+    setLogin: () => { },
     setUsers: () => { },
-    countUsers: () => { }
 };
 
-export const UsersContext = React.createContext(context)
+export const UsersContext = React.createContext(context);

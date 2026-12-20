@@ -3,16 +3,16 @@ import { NavLink, useLocation } from 'react-router-dom';
 import styles from './styles.module.scss';
 
 const menuItems = [
-  { id: 'visao', label: 'Visão geral', icon: '▦', path: '/' },
-  { id: 'museu', label: 'Museu', icon: '⌂', path: '/museu' },
-  { id: 'salas', label: 'Salas e pontos', icon: '◎', path: '/salas' },
-  { id: 'percursos', label: 'Percursos', icon: '↪', path: '/route' },
-  { id: 'desafios', label: 'Desafios', icon: '◆', path: '/desafios' },
-  { id: 'satisfacao', label: 'Satisfação', icon: '♡', path: '/satisfacao' },
-  { id: 'loja', label: 'Loja', icon: '▣', path: '/shop' },
-  { id: 'encomendas', label: 'Encomendas', icon: '☰', path: '/encomendas' },
-  { id: 'mensagens', label: 'Mensagens', icon: '○', path: '/mensagens' },
-  { id: 'equipa', label: 'Equipa', icon: '△', path: '/equipa' },
+  { id: 'general', label: 'Visão geral', icon: '▦', path: '/' },
+  { id: 'museu', label: 'Museu', icon: '⌂', path: '/museum' },
+  { id: 'rooms', label: 'Salas e pontos', icon: '◎', path: '/rooms' },
+  { id: 'routes', label: 'Percursos', icon: '↪', path: '/routes' },
+  { id: 'challenges', label: 'Desafios', icon: '◆', path: '/challenges' },
+  { id: 'satisfacao', label: 'Satisfação', icon: '♡', path: '/ratings' }, //MUDAR ISTO PARA INGLES
+  { id: 'shop', label: 'Loja', icon: '▣', path: '/shop' },
+  { id: 'encomendas', label: 'Encomendas', icon: '☰', path: '/encomendas' }, //MUDAR ISTO PARA INGLES
+  { id: 'contacts', label: 'Mensagens', icon: '○', path: '/contacts' },
+  { id: 'profile', label: 'Perfil', icon: '△', path: '/profile' },
 ];
 
 export default function Sidebar() {

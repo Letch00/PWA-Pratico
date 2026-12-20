@@ -10,6 +10,11 @@ import { UsersProvider } from "./contexts/UsersProvider";
 import { TabProvider } from "./components/AdminPage/contexts";
 import { ToastContainer } from "react-toastify";
 import { ThemeProvider } from "./contexts/ThemeProvider";
+import LoginForm from "./components/LoginForm";
+import Museum from "./components/museum";
+import Ratings from "./components/ratings"
+import Profile from "./components/profile";
+
 
 function App() {
   const router = createBrowserRouter([
@@ -32,13 +37,29 @@ function App() {
       element: <UserPage />,
     },
     {
-      path: "/route",
+      path: "/routes",
       element: <Route />,
     },
     {
       path: "/shop",
       element: <Shop />,
     },
+    {
+      path: "/login",
+      element: <LoginForm title="Login" role="user" />,
+    },
+    {
+      path: "/museum",
+      element: <Museum />,
+    },
+    {
+      path: "/ratings",
+      element: <Ratings />
+    },
+    {
+      path: "/profile",
+      element: <Profile />
+    }
   ]);
 
   return (

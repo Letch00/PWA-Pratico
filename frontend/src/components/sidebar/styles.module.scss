@@ -7,6 +7,14 @@
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 230px; 
+  overflow-y: auto;
+  align-self: flex-start;
+  z-index: 1000;
 }
 
 .logo {

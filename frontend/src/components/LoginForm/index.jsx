@@ -1,139 +1,124 @@
-/* TAVA ASSIM ANTES DO EX7 FICHA 6
-
-import { useForm } from "react-hook-form";
-import { Row } from "reactstrap";
-import { Navigate } from "react-router-dom";
-import { useState } from "react";
+import React, { useState, useContext } from "react";
+import { Link, Navigate } from "react-router-dom";
+import { UsersContext } from "../../contexts/UsersProvider/UsersContext"; // ajusta o caminho se necessário
 import styles from "./styles.module.scss";
 
-const LoginForm = ({ title, role }) => {
-  const { register, handleSubmit } = useForm();
+const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [isLogged, setLogged] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const { setLogin } = useContext(UsersContext);
 
-  const onSubmit = (data) => login(data);
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setErrorMessage("");
 
-  const login = (data) => {
     fetch("/api/auth/login", {
       headers: { "Content-Type": "application/json" },
       method: "POST",
-      body: JSON.stringify(data),
+      credentials: "include", // O browser guarda o cookie HttpOnly enviado pelo backend
+      body: JSON.stringify({ email, password }),
     })
-      .then((r) => r.json())
+      .then(async (r) => {
+        const text = await r.text();
+        let response = {};
+        try {
+          response = text ? JSON.parse(text) : {};
+        } catch {
+          response = { message: text };
+        }
+
+        if (!r.ok || !response.auth) {
+          throw new Error(response.message || "Erro ao iniciar sessão");
+        }
+        return response;
+      })
       .then((response) => {
         if (response.auth) {
-          setLogged(response.auth);
-        } else {
-          alert("Login failed");
+          setLogin(true);
+          setLogged(true);
         }
       })
       .catch((error) => {
-        console.error("Error: aaaaaaaaaaaaa", error);
+        setErrorMessage(error.message);
       });
   };
 
   if (isLogged) {
-    return role === "admin" ? (
-      <Navigate to="/admin" replace={true} />
-    ) : (
-      <Navigate to="/user" replace={true} />
-    );
+    return <Navigate to="/" />;
   }
 
   return (
-    <Row align="middle" justify="center">
-      <div className={styles.loginForm}>
-        <h2>{title}</h2>
-        <form className={styles.formLogin} onSubmit={handleSubmit(onSubmit)}>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="name">Name:</label>
-            <input
-              id="name"
-              name="name"
-              required
-              {...register("name")}
-            />
+    <div className={styles.pageLayout}>
+      <div className={styles.loginCard}>
+        <div className={styles.brandColumn}>
+          <div className={styles.logo}>
+            <span className={styles.logoTop}>MUSEU</span>
+            <span className={styles.logoBottom}>CASA DA MEMÓRIA</span>
           </div>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="password">Password:</label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              required
-              {...register("password")}
-            />
+
+          <div className={styles.brandContent}>
+            <p className={styles.eyebrow}>ÁREA RESERVADA</p>
+            <h2>Bem-vindo de volta à Casa da Memória.</h2>
+            <p>
+              Inicia sessão para aceder ao guia digital, explorar percursos e gerir o teu perfil.
+            </p>
           </div>
-          <input className="submit" type="submit" />
-        </form>
+
+          <div className={styles.brandFooter}>© 2026 Museu Casa da Memória</div>
+        </div>
+
+        <div className={styles.formColumn}>
+          <div className={styles.formHeader}>
+            <h1 className={styles.title}>Iniciar Sessão</h1>
+            <p className={styles.subtitle}>Introduz os teus dados para continuar</p>
+          </div>
+
+          {errorMessage && <div className={styles.errorAlert}>{errorMessage}</div>}
+
+          <form className={styles.loginForm} onSubmit={handleSubmit}>
+            <div className={styles.inputGroup}>
+              <label htmlFor="email">E-mail</label>
+              <input
+                type="email"
+                id="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="nome@exemplo.com"
+                required
+              />
+            </div>
+
+            <div className={styles.inputGroup}>
+              <div className={styles.labelRow}>
+                <label htmlFor="password">Palavra-passe</label>
+              </div>
+              <input
+                type="password"
+                id="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                required
+              />
+            </div>
+
+            <button type="submit" className={styles.submitBtn}>
+              Entrar
+            </button>
+          </form>
+
+          <div className={styles.registerBox}>
+            <span>Ainda não tens conta?</span>
+            <Link to="/registar" className={styles.link}>
+              Criar conta →
+            </Link>
+          </div>
+        </div>
       </div>
-    </Row>
+    </div>
   );
 };
 
-export default LoginForm;
- */
-
-
-import { useForm } from "react-hook-form";
-import { Row } from "reactstrap";
-import { Navigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-import _ from "lodash";
-import styles from "./styles.module.scss";
-import { login } from "../../services/api/auth";
-
-const LoginForm = ({ title, role, data }) => {
-  const { register, handleSubmit } = useForm();
-  const [isLogged, setLogged] = useState(false);
-
-  const authenticate = (credentials) => {
-    login(credentials)
-      .then((response) => {
-        if (response.auth) {
-          setLogged(response.auth);
-        } else {
-          alert("Login failed");
-        }
-      })
-      .catch((error) => {
-        console.error("Error:", error);
-      });
-  };
-
-  const onSubmit = (formData) => authenticate(formData);
-
-  useEffect(() => {
-    if (!_.isEmpty(data)) {
-      authenticate(data);
-    }
-  }, [data]);
-
-  if (isLogged) {
-    return role === "admin" ? (
-      <Navigate to="/admin" replace={true} />
-    ) : (
-      <Navigate to="/user" replace={true} />
-    );
-  }
-
-  return (
-    <Row align="middle" justify="center">
-      <div className={styles.loginForm}>
-        <h2>{title}</h2>
-        <form className={styles.formLogin} onSubmit={handleSubmit(onSubmit)}>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="name">Name:</label>
-            <input id="name" name="name" required {...register("name")} />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="password">Password:</label>
-            <input id="password" name="password" type="password" required {...register("password")} />
-          </div>
-          <input className="submit" type="submit" />
-        </form>
-      </div>
-    </Row>
-  );
-};
-
-export default LoginForm;
+export default Login;
