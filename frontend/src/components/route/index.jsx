@@ -2,8 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Sidebar from '../sidebar';
 import Header from '../Header';
 import styles from './styles.module.scss';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:3000';
+import { apiFetch } from '../../services/api/config';
 
 // o schema dos percursos não tem imagem, por isso usamos estas por ordem
 const IMAGES = [
@@ -20,7 +19,7 @@ export default function Percursos() {
   const [search, setSearch] = useState('');
 
   useEffect(() => {
-    fetch(`${API_URL}/routes?limit=50`)
+    apiFetch('/routes?limit=50')
       .then((res) => {
         if (!res.ok) throw new Error('Erro ao carregar os percursos');
         return res.json();

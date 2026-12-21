@@ -4,7 +4,7 @@ import { UsersContext } from "../../contexts/UsersProvider/UsersContext"; // aju
 import styles from "./styles.module.scss";
 
 const Login = () => {
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isLogged, setLogged] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -18,7 +18,7 @@ const Login = () => {
       headers: { "Content-Type": "application/json" },
       method: "POST",
       credentials: "include", // O browser guarda o cookie HttpOnly enviado pelo backend
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ username, password }),
     })
       .then(async (r) => {
         const text = await r.text();
@@ -79,13 +79,14 @@ const Login = () => {
 
           <form className={styles.loginForm} onSubmit={handleSubmit}>
             <div className={styles.inputGroup}>
-              <label htmlFor="email">E-mail</label>
+              <label htmlFor="username">Nome de utilizador</label>
               <input
-                type="email"
-                id="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="nome@exemplo.com"
+                type="text"
+                id="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="ex: joaosilva"
+                autoComplete="username"
                 required
               />
             </div>
@@ -100,6 +101,7 @@ const Login = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
+                autoComplete="current-password"
                 required
               />
             </div>

@@ -1,6 +1,6 @@
 import React, { useContext } from "react";
 import { Link } from "react-router-dom";
-import { UsersContext } from "../../contexts/UsersProvider/UsersContext"; // ajusta o caminho exato
+import { UsersContext } from "../../contexts/UsersProvider/UsersContext";
 import styles from "./styles.module.scss";
 
 export default function Header() {
@@ -14,7 +14,7 @@ export default function Header() {
         <span className={styles.subtitle}>Guia digital do museu</span>
 
         <Link
-          to={isLogged ? "/perfil" : "/login"}
+          to={isLogged ? "/profile" : "/login"}
           className={isLogged ? styles.btnProfile : styles.btnLogin}
         >
           {isLogged ? "Ver perfil" : "Iniciar sessão"}

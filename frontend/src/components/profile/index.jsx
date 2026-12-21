@@ -1,19 +1,35 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Sidebar from '../sidebar';
 import Header from '../Header';
 import styles from './styles.module.scss';
 
-// Dados simulados (mock) — depois substitui por fetch à API
-const MOCK_USER = {
-  role: 'Visitante',
-  name: 'Maria Costa',
-  username: 'maria.costa',
-  email: 'maria.costa@example.com',
-  phone: '+351 912 345 678',
-};
+export default function ProfilePage() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-export default function Profile() {
-  const [user, setUser] = useState(MOCK_USER);
+  useEffect(() => {
+    fetch('/api/auth/me', {
+      method: 'GET',
+      credentials: 'include',
+    })
+      .then(async (r) => {
+        const data = await r.json();
+        if (!r.ok) {
+          throw new Error(data.message || 'Erro ao carregar o perfil');
+        }
+        return data;
+      })
+      .then((data) => {
+        setUser(data.user);
+      })
+      .catch((err) => {
+        setError(err.message);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
 
   return (
     <div className={styles.museumLayout}>
@@ -30,28 +46,36 @@ export default function Profile() {
           </p>
         </div>
 
-        <section className={styles.profileCard}>
-          <span className={styles.roleBadge}>{user.role}</span>
-          <h3 className={styles.userName}>{user.name}</h3>
-          <p className={styles.userSub}>Dados pessoais</p>
+        {loading && <p>A carregar dados do perfil...</p>}
 
-          <div className={styles.fields}>
-            <div className={styles.fieldRow}>
-              <span className={styles.fieldLabel}>Nome de utilizador (username)</span>
-              <span className={styles.fieldValue}>{user.username}</span>
-            </div>
-            <div className={styles.fieldRow}>
-              <span className={styles.fieldLabel}>Email</span>
-              <span className={styles.fieldValue}>{user.email}</span>
-            </div>
-            <div className={styles.fieldRow}>
-              <span className={styles.fieldLabel}>Telefone</span>
-              <span className={styles.fieldValue}>{user.phone}</span>
-            </div>
-          </div>
+        {error && <div className={styles.errorAlert}>{error}</div>}
 
-          <button className={styles.btnEdit}>Editar perfil</button>
-        </section>
+        {!loading && !error && user && (
+          <section className={styles.profileCard}>
+            <span className={styles.roleBadge}>
+              {user.role?.name || 'Utilizador'}
+            </span>
+            <h3 className={styles.userName}>{user.username}</h3>
+            <p className={styles.userSub}>Dados pessoais</p>
+
+            <div className={styles.fields}>
+              <div className={styles.fieldRow}>
+                <span className={styles.fieldLabel}>Nome de utilizador (username)</span>
+                <span className={styles.fieldValue}>{user.username}</span>
+              </div>
+              <div className={styles.fieldRow}>
+                <span className={styles.fieldLabel}>Email</span>
+                <span className={styles.fieldValue}>{user.email}</span>
+              </div>
+              <div className={styles.fieldRow}>
+                <span className={styles.fieldLabel}>Telefone</span>
+                <span className={styles.fieldValue}>{user.phoneNumber}</span>
+              </div>
+            </div>
+
+            <button className={styles.btnEdit}>Editar perfil</button>
+          </section>
+        )}
       </main>
     </div>
   );

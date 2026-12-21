@@ -14,7 +14,7 @@ import LoginForm from "./components/LoginForm";
 import Museum from "./components/museum";
 import Ratings from "./components/ratings"
 import Profile from "./components/profile";
-
+import PointOfInterest from "./components/pointOfInterest"
 
 function App() {
   const router = createBrowserRouter([
@@ -59,6 +59,10 @@ function App() {
     {
       path: "/profile",
       element: <Profile />
+    },
+    {
+      path:"/pointsOfInterest",
+      element: <PointOfInterest/>
     }
   ]);
 
