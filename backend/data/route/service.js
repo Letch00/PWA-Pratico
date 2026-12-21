@@ -49,8 +49,8 @@ function RouteService(RouteModel) {
 
   function find(id) {
     return new Promise(function (resolve, reject) {
-      RouteModel.findById(id)
-        .populate("points")
+      RouteModel.find(id)
+        .populate("points", "title image")
         .exec(function (err, route) {
           if (err) reject(err);
 

@@ -3,6 +3,8 @@ const config = require("../config");
 const Room = require("../data/room/room");
 const Point = require("../data/pointOfInterest/pointOfInterest");
 const Route = require("../data/route/route");
+const Museum = require("../data/museum/museum");
+const Product = require("../data/product/product");
 
 // imagens de exemplo (Lorem Picsum) - trocar pelas imagens finais e citar a fonte no relatório
 const img = (id) => `https://picsum.photos/id/${id}/800/600`;
@@ -127,7 +129,11 @@ const routes = [
     estimatedMinutes: 50,
     room: "Arte e Identidade",
   },
+
+  
 ];
+
+
 
 async function run() {
   await mongoose.connect(config.db);

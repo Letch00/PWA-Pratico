@@ -5,7 +5,9 @@ let VisitsAPI = require('./server/visits');
 let OrderAPI = require('./server/order');
 let UsersAPI = require('./server/users')
 let RouteAPI = require('./server/route');
-
+let MuseumAPI = require('./server/museum');
+let ProductAPI = require('./server/product');
+let SurveyAPI = require('./server/survey');
 
 const express = require('express');
 
@@ -19,6 +21,9 @@ function init (io) {
     api.use('/visits', VisitsAPI());
     api.use('/orders', OrderAPI(io));
     api.use('/routes', RouteAPI());
+     api.use('/museum', MuseumAPI());
+    api.use('/products', ProductAPI());
+    api.use('/surveys', SurveyAPI());
 
     return api;
 
