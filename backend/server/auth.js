@@ -1,5 +1,6 @@
 const bodyParser = require("body-parser");
 const express = require("express");
+const mongoose = require("mongoose");
 const Users = require("../data/users");
 const cookieParser = require('cookie-parser');
 const VerifyToken = require('../middleware/token');
@@ -23,20 +24,20 @@ function AuthRouter() {
       });
   });
 
-    router.route("/register").post(function (req, res, next) {
+  router.route("/register").post(function (req, res, next) {
     const body = req.body;
 
-const newUser = {
-  username: body.username,
-  email: body.email,
-  phoneNumber: body.phoneNumber,
-  password: body.password,
-  status: "pending",
-  role: {
-    name: "Utilizador",
-    scope: "utilizador",
-  },
-};
+    const newUser = {
+      username: body.username,
+      email: body.email,
+      phoneNumber: body.phoneNumber,
+      password: body.password,
+      status: "pending",
+      role: {
+        name: "Utilizador",
+        scope: "utilizador",
+      },
+    };
 
     Users.create(newUser)
       .then((user) => {
@@ -52,8 +53,6 @@ const newUser = {
       });
   });
 
-
-
   router.use(cookieParser());
   router.use(VerifyToken);
 
@@ -63,7 +62,29 @@ const newUser = {
   });
 
   router.route("/me").get(function (req, res) {
-    res.status(202).send({ auth: true, decoded: req.roleUser });
+    const User = mongoose.model('User');
+    const userId = req.roleUser.id || req.roleUser._id;
+
+    User.findById(userId)
+      .then((user) => {
+        if (!user) {
+          return res.status(404).send({ message: "Utilizador não encontrado" });
+        }
+        res.status(200).send({
+          auth: true,
+          decoded: req.roleUser,
+          user: {
+            username: user.username,
+            email: user.email,
+            phoneNumber: user.phoneNumber,
+            role: user.role,
+          },
+        });
+      })
+      .catch((err) => {
+        console.log(err);
+        res.status(500).send({ message: "Erro ao obter dados do perfil" });
+      });
   });
 
   return router;
