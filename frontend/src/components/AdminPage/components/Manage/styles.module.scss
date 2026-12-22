@@ -1,83 +1,167 @@
-.pageLayout {
-  --bg: #f4f1ea;
-  --card: #fffdf8;
-  --green: #1f4d3a;
-  --green-soft: #dcebdc;
-  --field: #f1efe8;
-  --text: #1c2b23;
-  --muted: #7a857f;
-  --line: #e6e2d8;
-  --danger: #b3261e;
-
+.ga-layout {
   display: flex;
   min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
+  background: #f4f1ea;
+  color: #1c2b23;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-.mainContent {
+/* ---------- SIDEBAR ---------- */
+
+.ga-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: #1f3b2c;
+  color: #e8f0ea;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+
+  .ga-brand {
+    padding: 0 8px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    margin-bottom: 16px;
+
+    strong {
+      display: block;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+    }
+
+    span {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      opacity: 0.7;
+      margin-top: 2px;
+    }
+  }
+
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: #cfe0d4;
+    text-decoration: none;
+    font-size: 13px;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    &.active {
+      background: #2f6b4f;
+      color: #fff;
+      font-weight: 600;
+    }
+  }
+}
+
+/* ---------- MAIN ---------- */
+
+.ga-main {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-.content {
+.ga-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 32px;
+  background: #fbf9f4;
+  border-bottom: 1px solid #e6e2d8;
+  font-size: 13px;
+
+  strong {
+    color: #1f4d3a;
+  }
+
+  span {
+    color: #7a857f;
+  }
+}
+
+.ga-page {
   padding: 32px 36px;
+  box-sizing: border-box;
 }
 
-.eyebrow {
+.ga-eyebrow {
   margin: 0 0 6px;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--green);
+  color: #1f4d3a;
 }
 
-.title {
+.ga-page h1 {
   margin: 0 0 6px;
   font-size: 32px;
 }
 
-.subtitle {
+.ga-muted {
   margin: 0 0 28px;
-  color: var(--muted);
+  color: #7a857f;
+  font-size: 13px;
 }
 
-.cardsGrid {
+/* ---------- GRID DE CARTÕES ---------- */
+
+.ga-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
   align-items: start;
 }
 
-.card {
+.ga-card {
   padding: 22px;
   border-radius: 12px;
-  background: var(--card);
+  background: #fffdf8;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
-.cardTitle {
+.ga-card h2 {
   margin: 0;
   font-size: 20px;
 }
 
-.cardSubtitle {
-  margin: 4px 0 14px;
-  font-size: 13px;
-  color: var(--muted);
+.ga-card h3 {
+  margin: 16px 0 12px;
+  font-size: 15px;
 }
 
-.list {
+/* ---------- LISTA ---------- */
+
+.ga-list {
   list-style: none;
   margin: 0 0 16px;
   padding: 0 0 16px;
   max-height: 240px;
   overflow-y: auto;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #e6e2d8;
 }
 
-.listItem {
+.ga-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -93,85 +177,84 @@
   cursor: pointer;
 
   &:hover {
-    background: var(--field);
+    background: #f1efe8;
   }
 }
 
-.listItemActive {
-  background: var(--green-soft);
-
-  &:hover {
-    background: var(--green-soft);
-  }
+.ga-row.ga-active {
+  background: #dcebdc;
 }
 
-.itemTitle {
+.ga-row strong {
   display: block;
   font-weight: 600;
+  font-size: 13px;
 }
 
-.itemSubtitle {
+.ga-row small {
   display: block;
-  font-size: 12px;
-  color: var(--muted);
+  font-size: 11px;
+  color: #7a857f;
 }
 
-.itemAction {
+.ga-row em {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  color: var(--green);
+  font-style: normal;
+  color: #1f4d3a;
 }
 
-.formTitle {
-  margin: 0 0 12px;
-  font-size: 15px;
-}
+/* ---------- FORMULÁRIO ---------- */
 
-.field {
+.ga-field {
+  display: block;
   margin-bottom: 12px;
 }
 
-.label {
+.ga-field span {
   display: block;
   margin-bottom: 4px;
   font-size: 12px;
   font-weight: 600;
 }
 
-.input {
+.ga-field input,
+.ga-field select,
+.ga-field textarea {
   width: 100%;
   box-sizing: border-box;
   padding: 10px 12px;
   border: 1px solid transparent;
   border-radius: 8px;
-  background: var(--field);
-  color: var(--text);
+  background: #f1efe8;
+  color: #1c2b23;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   resize: vertical;
 
   &:focus {
-    outline: 2px solid var(--green);
+    outline: 2px solid #1f4d3a;
     outline-offset: 1px;
   }
 }
 
-.actions {
+.ga-actions {
   display: flex;
   align-items: center;
   gap: 16px;
   margin-top: 16px;
 }
 
-.primaryButton {
+.ga-primary {
   padding: 10px 18px;
   border: 0;
   border-radius: 8px;
-  background: var(--green);
+  background: #1f4d3a;
   color: #fff;
   font: inherit;
   font-weight: 600;
+  font-size: 13px;
   cursor: pointer;
 
   &:disabled {
@@ -180,40 +263,72 @@
   }
 }
 
-.linkButton {
+.ga-link {
   border: 0;
   background: transparent;
-  color: var(--green);
+  color: #1f4d3a;
   font: inherit;
   font-weight: 600;
+  font-size: 13px;
   cursor: pointer;
 }
 
-.state {
-  font-size: 13px;
-  color: var(--muted);
+.ga-msg {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #1f4d3a;
 }
 
-.error {
-  margin: 8px 0 0;
-  font-size: 13px;
-  color: var(--danger);
+.ga-error {
+  color: #b3261e;
 }
 
-.success {
-  margin: 8px 0 0;
-  font-size: 13px;
-  color: var(--green);
+.ga-pager {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 12px;
+
+  button {
+    padding: 6px 10px;
+    border: 1px solid #e6e2d8;
+    border-radius: 6px;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
 }
+
+/* ---------- RESPONSIVO ---------- */
 
 @media (max-width: 1100px) {
-  .cardsGrid {
+  .ga-grid {
     grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 600px) {
-  .content {
+@media (max-width: 700px) {
+  .ga-sidebar {
+    width: 64px;
+    padding: 16px 8px;
+
+    .ga-brand span,
+    nav a span {
+      display: none;
+    }
+  }
+
+  .ga-page {
     padding: 20px 16px;
+  }
+
+  .ga-topbar {
+    padding: 0 16px;
   }
 }

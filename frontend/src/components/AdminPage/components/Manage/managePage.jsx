@@ -1,417 +1,328 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import Sidebar from '../sidebar';
-import Header from '../Header';
-import styles from './gestaoAdministrativa.module.scss';
+import { useCallback, useEffect, useState } from "react";
+import "./styles.module.scss";
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:3000';
-
-const ROLES = [
-  { scope: 'admin', name: 'Administrador' },
-  { scope: 'gestor', name: 'Gestor' },
-  { scope: 'utilizador', name: 'Utilizador' },
-];
-
-const USER_FIELDS = [
-  { name: 'username', label: 'Nome de utilizador', type: 'text', required: true },
-  { name: 'email', label: 'Email', type: 'email', required: true },
-  { name: 'phoneNumber', label: 'Telefone', type: 'tel', required: true },
-  {
-    name: 'role',
-    label: 'Permissão',
-    type: 'select',
-    options: ROLES.map((r) => ({ value: r.scope, label: r.name })),
-  },
-  {
-    name: 'status',
-    label: 'Estado',
-    type: 'select',
-    options: [
-      { value: 'active', label: 'Ativo' },
-      { value: 'pending', label: 'Pendente de aprovação' },
-    ],
-  },
-];
-
-const ROOM_FIELDS = [
-  { name: 'name', label: 'Nome da sala', type: 'text', required: true },
-  { name: 'description', label: 'Descrição', type: 'textarea', required: true },
-  {
-    name: 'available',
-    label: 'Estado',
-    type: 'select',
-    options: [
-      { value: 'true', label: 'Disponível' },
-      { value: 'false', label: 'Indisponível' },
-    ],
-  },
-];
+const API_URL = "/api";
+const PAGE_SIZE = 5;
+const ROLES = { admin: "Administrador", gestor: "Gestor", utilizador: "Utilizador" };
 
 async function api(path, options = {}) {
-  const res = await fetch(`${API_URL}${path}`, {
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
+  const res = await fetch(API_URL + path, {
     ...options,
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
   });
   const data = await res.json().catch(() => ({}));
-
   if (!res.ok) {
-    if (res.status === 401) throw new Error('Sessão expirada. Faça login novamente.');
-    if (res.status === 403) throw new Error('Não tem permissões para esta operação.');
-    if (data.code === 11000) throw new Error('Já existe um registo com esse valor.');
-    throw new Error(data.message || 'Erro no pedido.');
+    const messages = {
+      401: "A sessão expirou. Inicie sessão novamente.",
+      403: "Não tem permissão para esta operação.",
+    };
+    const message = typeof data.message === "string" ? data.message : null;
+    const error = new Error(
+      message && res.status !== 401 && message !== "Forbidden"
+        ? message
+        : messages[res.status] || "Não foi possível concluir o pedido."
+    );
+    error.status = res.status;
+    throw error;
   }
   return data;
 }
 
-function useResource(path, key) {
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+const lines = (text) => text.split("\n").map((l) => l.trim()).filter(Boolean);
 
-  const load = useCallback(() => {
-    return api(path)
-      .then((res) => {
-        setData(res[key] || []);
-        setError(null);
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, [path, key]);
+/* ---------- conversão registo <-> formulário ---------- */
 
-  useEffect(() => {
-    load();
-  }, [load]);
+const userForm = (u) => ({
+  username: u.username || "",
+  email: u.email || "",
+  phoneNumber: u.phoneNumber || "",
+  scope: u.role?.scope || "utilizador",
+  status: u.status || "pending",
+  password: "",
+});
 
-  return { data, loading, error, reload: load };
+const userBody = ({ scope, password, ...f }) => ({
+  ...f,
+  role: { name: ROLES[scope], scope },
+  ...(password && { password }),
+});
+
+const roomForm = (r) => ({
+  name: r.name || "",
+  number: r.number || "",
+  category: r.category || "",
+  description: r.description || "",
+  available: String(r.available ?? false),
+});
+
+const roomBody = (f) => ({ ...f, available: f.available === "true" });
+
+const pointForm = (p) => ({
+  title: p.title || "",
+  description: p.description || "",
+  room: p.room || "",
+  category: p.category || "",
+  published: String(Boolean(p.published)),
+  image: p.image || "",
+  gallery: (p.gallery || []).join("\n"),
+  videos: (p.videos || []).join("\n"),
+  documents: (p.documents || []).map((d) => `${d.name} | ${d.url}`).join("\n"),
+});
+
+const pointBody = (f) => ({
+  ...f,
+  published: f.published === "true",
+  gallery: lines(f.gallery),
+  videos: lines(f.videos),
+  documents: lines(f.documents).map((line) => {
+    const [name, ...rest] = line.split("|").map((s) => s.trim());
+    return { name, url: rest.join("|") || name };
+  }),
+});
+
+/* ---------- lista paginada ---------- */
+
+function useList(buildUrl, key) {
+  const [page, setPage] = useState(0);
+  const [state, setState] = useState({ items: [], hasMore: false, loading: true, error: null });
+
+  const load = useCallback(async () => {
+    setState((s) => ({ ...s, loading: true, error: null }));
+    try {
+      const data = await api(buildUrl(page));
+      setState({ items: data[key], hasMore: data.pagination.hasMore, loading: false, error: null });
+    } catch (error) {
+      setState({ items: [], hasMore: false, loading: false, error });
+    }
+  }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { load(); }, [load]);
+
+  return { ...state, page, setPage, reload: load };
 }
 
-function EditCard({ prefix, title, subtitle, items, fields, loading, error, onSave }) {
-  const [selectedId, setSelectedId] = useState(null);
-  const [form, setForm] = useState({});
+/* ---------- cartão genérico ---------- */
+
+function Field({ label, type = "text", options, value, onChange, ...props }) {
+  const change = (e) => onChange(e.target.value);
+  return (
+    <label className="ga-field">
+      <span>{label}</span>
+      {options ? (
+        <select value={value} onChange={change} {...props}>
+          {options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
+        </select>
+      ) : type === "textarea" ? (
+        <textarea rows={3} value={value} onChange={change} {...props} />
+      ) : (
+        <input type={type} value={value} onChange={change} {...props} />
+      )}
+    </label>
+  );
+}
+
+function EditCard({ title, subtitle, list, label, detail, toForm, toBody, endpoint, fields, locked, onSaved }) {
+  const [selected, setSelected] = useState(null);
+  const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] = useState(null);
+  const [message, setMessage] = useState(null);
 
-  const selected = items.find((item) => item.id === selectedId) || items[0] || null;
-  const selectedKey = selected ? selected.id + JSON.stringify(selected.values) : '';
+  const select = useCallback((item) => {
+    setSelected(item);
+    setForm(item ? toForm(item) : null);
+    setMessage(null);
+  }, [toForm]);
 
-  // volta a preencher o formulário quando muda o registo selecionado ou os seus dados
   useEffect(() => {
-    setForm(selected ? selected.values : {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedKey]);
+    if (!list.items.some((i) => i._id === selected?._id)) select(list.items[0] || null);
+  }, [list.items]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-
-  const handleSubmit = async (e) => {
+  async function save(e) {
     e.preventDefault();
     setSaving(true);
-    setFeedback(null);
+    setMessage(null);
     try {
-      await onSave(selected.id, form);
-      setFeedback({ type: 'ok', text: 'Alterações guardadas.' });
-    } catch (err) {
-      setFeedback({ type: 'error', text: err.message });
+      const updated = await api(`${endpoint}/${selected._id}`, {
+        method: "PUT",
+        body: JSON.stringify(toBody(form)),
+      });
+      setSelected(updated);
+      setForm(toForm(updated));
+      setMessage({ ok: true, text: "Alterações guardadas." });
+      await list.reload();
+      onSaved?.();
+    } catch (error) {
+      setMessage({ ok: false, text: error.message });
     } finally {
       setSaving(false);
     }
-  };
+  }
 
-  const handleCancel = () => {
-    setForm(selected ? selected.values : {});
-    setFeedback(null);
-  };
+  const lockReason = selected && locked?.(selected);
 
   return (
-    <section className={styles.card}>
-      <h3 className={styles.cardTitle}>{title}</h3>
-      <p className={styles.cardSubtitle}>{subtitle}</p>
+    <section className="ga-card">
+      <h2>{title}</h2>
+      <p className="ga-muted">{subtitle}</p>
 
-      {loading && <p className={styles.state}>A carregar...</p>}
-      {error && <p className={styles.error}>{error}</p>}
-      {!loading && !error && items.length === 0 && (
-        <p className={styles.state}>Sem registos.</p>
-      )}
+      {list.loading && !list.items.length && <p className="ga-muted">A carregar…</p>}
+      {list.error && <p className="ga-msg ga-error" role="alert">{list.error.message}</p>}
+      {!list.loading && !list.error && !list.items.length && <p className="ga-muted">Sem registos.</p>}
 
-      <ul className={styles.list}>
-        {items.map((item) => {
-          const active = selected && item.id === selected.id;
+      <ul className="ga-list">
+        {list.items.map((item) => {
+          const active = item._id === selected?._id;
           return (
-            <li key={item.id}>
-              <button
-                type="button"
-                className={`${styles.listItem} ${active ? styles.listItemActive : ''}`}
-                onClick={() => {
-                  setSelectedId(item.id);
-                  setFeedback(null);
-                }}
-                aria-pressed={active}
-              >
-                <span>
-                  <span className={styles.itemTitle}>{item.title}</span>
-                  <span className={styles.itemSubtitle}>{item.subtitle}</span>
-                </span>
-                <span className={styles.itemAction}>
-                  {active ? 'A editar' : 'Editar →'}
-                </span>
+            <li key={item._id}>
+              <button type="button" className={active ? "ga-row ga-active" : "ga-row"} onClick={() => select(item)}>
+                <span><strong>{label(item)}</strong><small>{detail(item)}</small></span>
+                <em>{active ? "A editar" : "Editar →"}</em>
               </button>
             </li>
           );
         })}
       </ul>
 
-      {selected && (
-        <form className={styles.form} onSubmit={handleSubmit}>
-          <h4 className={styles.formTitle}>Editar registo</h4>
+      {(list.page > 0 || list.hasMore) && (
+        <div className="ga-pager">
+          <button type="button" disabled={list.page === 0} onClick={() => list.setPage(list.page - 1)}>← Anterior</button>
+          <span>Página {list.page + 1}</span>
+          <button type="button" disabled={!list.hasMore} onClick={() => list.setPage(list.page + 1)}>Seguinte →</button>
+        </div>
+      )}
 
-          {fields.map((field) => {
-            const id = `${prefix}-${field.name}`;
-            const value = form[field.name] ?? '';
-            return (
-              <div className={styles.field} key={field.name}>
-                <label htmlFor={id} className={styles.label}>
-                  {field.label}
-                </label>
-
-                {field.type === 'select' ? (
-                  <select
-                    id={id}
-                    name={field.name}
-                    value={value}
-                    onChange={handleChange}
-                    className={styles.input}
-                  >
-                    {field.options.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                ) : field.type === 'textarea' ? (
-                  <textarea
-                    id={id}
-                    name={field.name}
-                    value={value}
-                    onChange={handleChange}
-                    required={field.required}
-                    rows={3}
-                    className={styles.input}
-                  />
-                ) : (
-                  <input
-                    id={id}
-                    name={field.name}
-                    type={field.type}
-                    value={value}
-                    onChange={handleChange}
-                    required={field.required}
-                    className={styles.input}
-                  />
-                )}
-              </div>
-            );
-          })}
-
-          {feedback && (
-            <p
-              className={feedback.type === 'ok' ? styles.success : styles.error}
-              role="status"
-            >
-              {feedback.text}
-            </p>
+      {form && (
+        <form onSubmit={save}>
+          <h3>Editar registo</h3>
+          {lockReason && <p className="ga-msg ga-error">{lockReason}</p>}
+          <fieldset disabled={saving || Boolean(lockReason)}>
+            {fields.map(({ name, ...field }) => (
+              <Field key={name} {...field} value={form[name]} onChange={(v) => setForm((f) => ({ ...f, [name]: v }))} />
+            ))}
+            <div className="ga-actions">
+              <button type="submit" className="ga-primary">{saving ? "A guardar…" : "Guardar alterações"}</button>
+              <button type="button" className="ga-link" onClick={() => select(selected)}>Cancelar</button>
+            </div>
+          </fieldset>
+          {message && (
+            <p className={message.ok ? "ga-msg" : "ga-msg ga-error"} role="status">{message.text}</p>
           )}
-
-          <div className={styles.actions}>
-            <button type="submit" className={styles.primaryButton} disabled={saving}>
-              {saving ? 'A guardar...' : 'Guardar alterações'}
-            </button>
-            <button type="button" className={styles.linkButton} onClick={handleCancel}>
-              Cancelar
-            </button>
-          </div>
         </form>
       )}
     </section>
   );
 }
 
-export default function managePage() {
-  const users = useResource('/users?limit=100', 'users');
-  const rooms = useResource('/rooms?limit=100', 'data');
-  const points = useResource('/points/backoffice?limit=100', 'data');
+/* ---------- página ---------- */
 
-  const roomNames = useMemo(
-    () => Object.fromEntries(rooms.data.map((r) => [r._id, r.name])),
-    [rooms.data]
-  );
+export default function ManagePage() {
+  const [role, setRole] = useState(undefined);
+  const [allRooms, setAllRooms] = useState([]);
 
-  const userItems = useMemo(
-    () =>
-      users.data.map((u) => ({
-        id: u._id,
-        title: u.username,
-        subtitle: `${u.role?.name || '—'} · ${u.status === 'active' ? 'Ativo' : 'Pendente'}`,
-        values: {
-          username: u.username || '',
-          email: u.email || '',
-          phoneNumber: u.phoneNumber || '',
-          role: u.role?.scope || 'utilizador',
-          status: u.status || 'pending',
-        },
-      })),
-    [users.data]
-  );
+  const users = useList((p) => `/users?limit=${PAGE_SIZE}&skip=${p}`, "users");
+  const rooms = useList((p) => `/rooms?limit=${PAGE_SIZE}&page=${p + 1}`, "data");
+  const points = useList((p) => `/points/backoffice?limit=${PAGE_SIZE}&page=${p + 1}`, "data");
 
-  const roomItems = useMemo(
-    () =>
-      rooms.data.map((r) => ({
-        id: r._id,
-        title: r.name,
-        subtitle: r.available ? 'Disponível' : 'Indisponível',
-        values: {
-          name: r.name || '',
-          description: r.description || '',
-          available: String(Boolean(r.available)),
-        },
-      })),
-    [rooms.data]
-  );
+  const loadAllRooms = useCallback(() => {
+    api("/rooms?limit=100").then((r) => setAllRooms(r.data)).catch(() => {});
+  }, []);
 
-  const pointItems = useMemo(
-    () =>
-      points.data.map((p) => {
-        const roomId = typeof p.room === 'object' && p.room ? p.room._id : p.room;
-        return {
-          id: p._id,
-          title: p.title,
-          subtitle: `${roomNames[roomId] || 'Sem sala'} · ${p.category}`,
-          values: {
-            title: p.title || '',
-            description: p.description || '',
-            room: roomId || '',
-            category: p.category || '',
-            image: p.image || '',
-            published: String(Boolean(p.published)),
-          },
-        };
-      }),
-    [points.data, roomNames]
-  );
+  useEffect(() => {
+    loadAllRooms();
+    api("/users/perfil")
+      .then((r) => {
+        const scope = r.data?.role?.scope;
+        setRole(scope ? String(scope).toLowerCase() : null);
+      })
+      .catch(() => setRole(null));
+  }, [loadAllRooms]);
 
-  const pointFields = useMemo(
-    () => [
-      { name: 'title', label: 'Título', type: 'text', required: true },
-      { name: 'description', label: 'Descrição', type: 'textarea', required: true },
-      {
-        name: 'room',
-        label: 'Sala',
-        type: 'select',
-        options: rooms.data.map((r) => ({ value: r._id, label: r.name })),
-      },
-      { name: 'category', label: 'Categoria', type: 'text', required: true },
-      { name: 'image', label: 'Imagem (URL)', type: 'text' },
-      {
-        name: 'published',
-        label: 'Estado',
-        type: 'select',
-        options: [
-          { value: 'true', label: 'Publicado' },
-          { value: 'false', label: 'Rascunho' },
-        ],
-      },
-    ],
-    [rooms.data]
-  );
+  const isAdmin = role === "admin";
+  const isGestor = role === "gestor";
+  const isUser = role === "utilizador";
+  const canManage = isAdmin || isGestor;
 
-  const saveUser = async (id, v) => {
-    const role = ROLES.find((r) => r.scope === v.role);
-    await api(`/users/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify({
-        username: v.username,
-        email: v.email,
-        phoneNumber: v.phoneNumber,
-        status: v.status,
-        role: { name: role.name, scope: role.scope },
-      }),
-    });
-    await users.reload();
-  };
+  const roomById = Object.fromEntries(allRooms.map((r) => [r._id, r]));
+  const roomLabel = (r) => (r.number ? `Sala ${r.number} · ${r.name}` : r.name);
 
-  const saveRoom = async (id, v) => {
-    await api(`/rooms/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify({
-        name: v.name,
-        description: v.description,
-        available: v.available === 'true',
-      }),
-    });
-    await rooms.reload();
-  };
+  if (role === undefined) {
+    return (
+      <div className="ga-page">
+        <p className="ga-muted">A carregar permissões…</p>
+      </div>
+    );
+  }
 
-  const savePoint = async (id, v) => {
-    await api(`/points/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify({
-        title: v.title,
-        description: v.description,
-        room: v.room,
-        category: v.category,
-        image: v.image,
-        published: v.published === 'true',
-      }),
-    });
-    await points.reload();
-  };
+  if (!canManage && !isUser) {
+    return (
+      <div className="ga-page">
+        <p className="ga-msg ga-error" role="alert">
+          Não tem permissão para aceder a esta área.
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className={styles.pageLayout}>
-      <Sidebar />
+    <div className="ga-page">
+      <p className="ga-eyebrow">Área de administração</p>
+      <h1>Gestão administrativa</h1>
+      <p className="ga-muted">Edite contas de utilizadores, salas do museu e pontos de interesse.</p>
 
-      <main className={styles.mainContent}>
-        <Header />
+      <div className="ga-grid">
+        {isAdmin && (
+          <EditCard
+            title="Utilizadores" subtitle="Contas e permissões" endpoint="/users"
+            list={users} toForm={userForm} toBody={userBody}
+            label={(u) => u.username}
+            detail={(u) => `${ROLES[u.role?.scope] || "Utilizador"}${u.status === "pending" ? " · Pendente" : ""}`}
+            fields={[
+              { name: "username", label: "Nome de utilizador", required: true },
+              { name: "email", label: "Email", type: "email", required: true },
+              { name: "phoneNumber", label: "Telefone", type: "tel", required: true },
+              { name: "scope", label: "Permissão", options: Object.entries(ROLES) },
+              { name: "status", label: "Estado da conta", options: [["pending", "Pendente de aprovação"], ["active", "Ativa"]] },
+              { name: "password", label: "Nova password (opcional)", type: "password", minLength: 4, autoComplete: "new-password" },
+            ]}
+          />
+        )}
 
-        <div className={styles.content}>
-          <p className={styles.eyebrow}>Área de administração</p>
-          <h2 className={styles.title}>Gestão administrativa</h2>
-          <p className={styles.subtitle}>
-            Edite contas de utilizadores, salas do museu e pontos de interesse.
-          </p>
+        <EditCard
+          title="Salas" subtitle="Espaços do museu" endpoint="/rooms"
+          list={rooms} toForm={roomForm} toBody={roomBody} onSaved={loadAllRooms}
+          label={(r) => r.name}
+          detail={(r) => (r.number ? `Sala ${r.number}` : "Sem número")}
+          locked={() => isUser && "Só o Gestor ou o Administrador podem editar salas."}
+          fields={[
+            { name: "name", label: "Nome da sala", required: true },
+            { name: "description", label: "Descrição", type: "textarea", required: true },
+            { name: "available", label: "Estado", options: [["true", "Disponível"], ["false", "Indisponível"]] },
+          ]}
+        />
 
-          <div className={styles.cardsGrid}>
-            <EditCard
-              prefix="user"
-              title="Utilizadores"
-              subtitle="Contas e permissões"
-              items={userItems}
-              fields={USER_FIELDS}
-              loading={users.loading}
-              error={users.error}
-              onSave={saveUser}
-            />
-            <EditCard
-              prefix="room"
-              title="Salas"
-              subtitle="Espaços do museu"
-              items={roomItems}
-              fields={ROOM_FIELDS}
-              loading={rooms.loading}
-              error={rooms.error}
-              onSave={saveRoom}
-            />
-            <EditCard
-              prefix="point"
-              title="Pontos de interesse"
-              subtitle="Conteúdos do guia"
-              items={pointItems}
-              fields={pointFields}
-              loading={points.loading}
-              error={points.error}
-              onSave={savePoint}
-            />
-          </div>
-        </div>
-      </main>
+        <EditCard
+          title="Pontos de interesse" subtitle="Conteúdos do guia" endpoint="/points"
+          list={points} toForm={pointForm} toBody={pointBody}
+          label={(p) => p.title}
+          detail={(p) =>
+            [roomById[p.room]?.number && `Sala ${roomById[p.room].number}`, p.category, !p.published && "Rascunho"]
+              .filter(Boolean).join(" · ")
+          }
+          locked={(p) => isUser && p.published && "Este ponto está publicado. Só o Gestor ou o Administrador o podem alterar."}
+          fields={[
+            { name: "title", label: "Título", required: true },
+            { name: "room", label: "Sala", required: true, options: allRooms.map((r) => [r._id, roomLabel(r)]) },
+            { name: "category", label: "Categoria", required: true },
+            { name: "published", label: "Estado", disabled: isUser, options: [["true", "Publicado"], ["false", "Rascunho"]] },
+            { name: "description", label: "Descrição", type: "textarea", required: true },
+            { name: "image", label: "Imagem (URL)" },
+            { name: "gallery", label: "Galeria (um URL por linha)", type: "textarea" },
+            { name: "videos", label: "Vídeos (um URL por linha)", type: "textarea" },
+            { name: "documents", label: "Documentos PDF (Nome | URL, um por linha)", type: "textarea" },
+          ]}
+        />
+      </div>
     </div>
   );
 }

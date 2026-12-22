@@ -4,12 +4,15 @@ import Header from '../Header';
 import styles from './styles.module.scss';
 import { apiFetch } from '../../services/api/config';
 
-const ENDPOINT = '/points'; // ⚠️ confirma o path real no router.js do backend
+const ENDPOINT = '/points';
+const PAGE_SIZE = 9; // 9 por página (como pediste)
 
 export default function PointOfInterest() {
   const [points, setPoints] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
 
   const [filters, setFilters] = useState({
     published: 'true',
@@ -23,6 +26,9 @@ export default function PointOfInterest() {
 
     try {
       const params = new URLSearchParams();
+      params.set('page', page);
+      params.set('limit', PAGE_SIZE);
+
       if (filters.published !== '') params.set('published', filters.published);
       if (filters.category) params.set('category', filters.category);
 
@@ -32,21 +38,29 @@ export default function PointOfInterest() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       const data = await res.json();
-      // Aceita array direto ou envelope { data: [...] }
       const list = Array.isArray(data) ? data : data.data || [];
       if (!Array.isArray(list)) throw new Error('Formato inválido');
+
       setPoints(list);
+      setHasMore(Boolean(data?.pagination?.hasMore));
     } catch (err) {
       setError(err.message);
       setPoints([]);
+      setHasMore(false);
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [filters, page]);
 
   useEffect(() => {
     fetchPoints();
   }, [fetchPoints]);
+
+  // quando os filtros mudam, volta à página 1
+  const handleFilter = (key, value) => {
+    setPage(1);
+    setFilters((f) => ({ ...f, [key]: value }));
+  };
 
   const visible = points.filter((p) => {
     if (!filters.search) return true;
@@ -57,9 +71,6 @@ export default function PointOfInterest() {
       (p.category || '').toLowerCase().includes(q)
     );
   });
-
-  const handleFilter = (key, value) =>
-    setFilters((f) => ({ ...f, [key]: value }));
 
   return (
     <div className={styles.museumLayout}>
@@ -77,18 +88,6 @@ export default function PointOfInterest() {
         </div>
 
         <div className={styles.filtersBar}>
-          <div className={styles.filterGroup}>
-            <label className={styles.filterLabel}>Estado</label>
-            <select
-              className={styles.filterInput}
-              value={filters.published}
-              onChange={(e) => handleFilter('published', e.target.value)}
-            >
-              <option value="">Todos</option>
-              <option value="true">Publicados</option>
-              <option value="false">Rascunhos</option>
-            </select>
-          </div>
 
           <div className={styles.filterGroup}>
             <label className={styles.filterLabel}>Categoria</label>
@@ -111,10 +110,6 @@ export default function PointOfInterest() {
               onChange={(e) => handleFilter('search', e.target.value)}
             />
           </div>
-
-          <button className={styles.btnRefresh} onClick={fetchPoints}>
-            Atualizar
-          </button>
         </div>
 
         {loading && (
@@ -137,58 +132,56 @@ export default function PointOfInterest() {
         )}
 
         {!loading && !error && visible.length > 0 && (
-          <div className={styles.cardsGrid}>
-            {visible.map((point) => (
-              <article key={point._id || point.id} className={styles.card}>
-                <div className={styles.cardImageWrap}>
-                  {point.image ? (
-                    <img
-                      src={point.image}
-                      alt={point.title}
-                      className={styles.cardImage}
-                      onError={(e) => {
-                        e.target.style.display = 'none';
-                        e.target.parentElement.classList.add(styles.noImage);
-                      }}
-                    />
-                  ) : (
-                    <div className={styles.noImagePlaceholder}>Sem imagem</div>
-                  )}
-                  <span
-                    className={`${styles.badge} ${
-                      point.published ? styles.badgePublished : styles.badgeDraft
-                    }`}
-                  >
-                    {point.published ? 'Publicado' : 'Rascunho'}
-                  </span>
-                </div>
-
-                <div className={styles.cardBody}>
-                  <span className={styles.cardCategory}>{point.category}</span>
-                  <h3 className={styles.cardTitle}>{point.title}</h3>
-                  <p className={styles.cardDesc}>{point.description}</p>
-
-                  <div className={styles.cardMeta}>
-                    {point.room && (
-                      <span className={styles.metaItem}>
-                        🏛️ {point.room.name || point.room}
-                      </span>
-                    )}
-                    {point.documents?.length > 0 && (
-                      <span className={styles.metaItem}>
-                        📄 {point.documents.length} doc.
-                      </span>
-                    )}
-                    {point.videos?.length > 0 && (
-                      <span className={styles.metaItem}>
-                        🎬 {point.videos.length} vídeo(s)
-                      </span>
+          <>
+            <div className={styles.cardsGrid}>
+              {visible.map((point) => (
+                <article key={point._id || point.id} className={styles.card}>
+                  <div className={styles.cardImageWrap}>
+                    {point.image ? (
+                      <img
+                        src={point.image}
+                        alt={point.title}
+                        className={styles.cardImage}
+                        onError={(e) => {
+                          e.target.style.display = 'none';
+                          e.target.parentElement.classList.add(styles.noImage);
+                        }}
+                      />
+                    ) : (
+                      <div className={styles.noImagePlaceholder}>Sem imagem</div>
                     )}
                   </div>
-                </div>
-              </article>
-            ))}
-          </div>
+
+                  <div className={styles.cardBody}>
+                    <span className={styles.cardCategory}>{point.category}</span>
+                    <h3 className={styles.cardTitle}>{point.title}</h3>
+                    <p className={styles.cardDesc}>{point.description}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* PAGINAÇÃO */}
+            <div className={styles.pagination}>
+              <button
+                className={styles.pageButton}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page === 1 || loading}
+              >
+                ← Anterior
+              </button>
+
+              <span className={styles.pageInfo}>Página {page}</span>
+
+              <button
+                className={styles.pageButton}
+                onClick={() => setPage((p) => p + 1)}
+                disabled={!hasMore || loading}
+              >
+                Seguinte →
+              </button>
+            </div>
+          </>
         )}
       </main>
     </div>
