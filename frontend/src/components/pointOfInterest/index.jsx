@@ -3,7 +3,7 @@ import Sidebar from '../sidebar';
 import Header from '../Header';
 import styles from './styles.module.scss';
 import { apiFetch } from '../../services/api/config';
-
+import { Link } from 'react-router-dom';
 const ENDPOINT = '/points';
 const PAGE_SIZE = 9; // 9 por página (como pediste)
 
@@ -135,7 +135,12 @@ export default function PointOfInterest() {
           <>
             <div className={styles.cardsGrid}>
               {visible.map((point) => (
-                <article key={point._id || point.id} className={styles.card}>
+                <Link
+    key={point._id || point.id}
+    to={`/pointsOfInterest/${point._id || point.id}`}
+    className={styles.card}
+    style={{ textDecoration: "none" }}
+>
                   <div className={styles.cardImageWrap}>
                     {point.image ? (
                       <img
@@ -157,7 +162,7 @@ export default function PointOfInterest() {
                     <h3 className={styles.cardTitle}>{point.title}</h3>
                     <p className={styles.cardDesc}>{point.description}</p>
                   </div>
-                </article>
+                </Link>
               ))}
             </div>
 
