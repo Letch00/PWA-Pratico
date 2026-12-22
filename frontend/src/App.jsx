@@ -18,13 +18,10 @@ import PointOfInterestEdit from "./components/AdminPage/components/pointOfIntere
 import PointOfInterestAdmin from "./components/AdminPage/components/pointOfInterest/index"
 import RoomAdmin from "./components/AdminPage/components/room";
 import RoomEdit from "./components/AdminPage/components/room/edit";
-<<<<<<< HEAD
 import RegisterPage from "./components/RegisterPage";
-=======
 import PointOfInterestCreate from "./components/AdminPage/components/pointOfInterest/create";
 import PointOfInterestDetails from "./components/pointOfInterest/detail";
 
->>>>>>> salvarAlteracoesFRONT
 
 function App() {
   const router = createBrowserRouter([
@@ -69,6 +66,7 @@ function App() {
       path: "/museum",
       element: <Museum />,
     },
+    
     {
       path: "/ratings",
       element: <Ratings />
@@ -77,22 +75,18 @@ function App() {
       path: "/profile",
       element: <Profile />
     },
-<<<<<<< HEAD
-    {
-      path: "/pointsOfInterest",
-      element: <PointOfInterest />
-    }
 
-=======
+
+
 {
   path: "/pointsOfInterest",
   element: <PointOfInterest />
 },
 {
   path: "/pointsOfInterest/:pointId",
+
   element: <PointOfInterestDetails />
 }
->>>>>>> salvarAlteracoesFRONT
   ]);
 
   return (
