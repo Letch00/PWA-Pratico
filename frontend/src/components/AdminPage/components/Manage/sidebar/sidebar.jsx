@@ -1,5 +1,8 @@
 import { NavLink, Outlet } from "react-router-dom";
 import "./styles.scss";
+import { useContext } from "react";
+import { useNavigate } from "react-router-dom";
+import { UsersContext } from "../../../../../contexts/UsersProvider/UsersContext.jsx";
 
 const NAV = [
     { to: "/admin", label: "Visão geral", icon: "▦" },
@@ -13,6 +16,29 @@ const NAV = [
 ];
 
 export default function SideBar() {
+
+    const { setLogin } = useContext(UsersContext);
+    const navigate = useNavigate();
+
+    const handleLogout = async () => {
+        try {
+            const response = await fetch("/api/auth/logout", {
+                method: "GET",
+                credentials: "include",
+            });
+
+            if (!response.ok) {
+                throw new Error("Erro ao terminar sessão.");
+            }
+
+            setLogin(false);
+            navigate("/");
+        } catch (error) {
+            alert(error.message);
+        }
+    };
+
+
     return (
         <div className="ga-layout">
             <aside className="ga-sidebar">
@@ -43,7 +69,18 @@ export default function SideBar() {
             <div className="ga-main">
                 <header className="ga-topbar">
                     <strong>Casa da Memória</strong>
-                    <span>Ana Martins · Administradora</span>
+
+                    <div className="ga-topbar-actions">
+                        <span>Ana Martins · Administradora</span>
+
+                        <button
+                            type="button"
+                            onClick={handleLogout}
+                            className="ga-logout"
+                        >
+                            Terminar sessão
+                        </button>
+                    </div>
                 </header>
 
                 <Outlet />

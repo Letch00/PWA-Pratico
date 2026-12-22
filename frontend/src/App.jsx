@@ -18,6 +18,7 @@ import PointOfInterestEdit from "./components/AdminPage/components/pointOfIntere
 import PointOfInterestAdmin from "./components/AdminPage/components/pointOfInterest/index"
 import RoomAdmin from "./components/AdminPage/components/room";
 import RoomEdit from "./components/AdminPage/components/room/edit";
+import RegisterPage from "./components/RegisterPage";
 
 function App() {
   const router = createBrowserRouter([
@@ -53,6 +54,10 @@ function App() {
       element: <LoginForm title="Login" role="user" />,
     },
     {
+      path: "/registar",
+      element: <RegisterPage />,
+    },
+    {
       path: "/museum",
       element: <Museum />,
     },
@@ -68,6 +73,7 @@ function App() {
       path: "/pointsOfInterest",
       element: <PointOfInterest />
     }
+
   ]);
 
   return (
