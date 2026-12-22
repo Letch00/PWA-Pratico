@@ -5,6 +5,7 @@ const Orders = require("../data/order");
 const Users = require("../data/users");
 const VerifyToken = require("../middleware/token");
 const pagination = require("../middleware/pagination");
+const scopes = require("../data/users/scopes");
 
 function OrderRouter(io) {
   let router = express();
@@ -30,7 +31,7 @@ function OrderRouter(io) {
         .catch((err) => res.status(500).send({ message: err }));
     })
     // Gestor/Admin: todas (?status=ready)
-    .get(auth, Users.autorize(["admin", "manager"]), pagination, function (req, res) {
+    .get(auth, Users.autorize([scopes.Admin, scopes.Gestor]), pagination, function (req, res) {
       let filter = {};
       if (req.query.status) filter.status = req.query.status;
 

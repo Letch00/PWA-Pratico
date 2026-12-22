@@ -5,6 +5,7 @@ const Routes = require("../data/route");
 const Users = require("../data/users");
 const VerifyToken = require("../middleware/token");
 const pagination = require("../middleware/pagination");
+const scopes = require("../data/users/scopes");
 
 function RouteRouter() {
   let router = express();

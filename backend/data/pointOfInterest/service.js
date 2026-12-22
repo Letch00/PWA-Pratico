@@ -3,6 +3,8 @@ function PointOfInterestService(PoiModel) {
     create,
     findAll,
     find,
+    update,
+    remove,
   };
 
   function create(poi) {
@@ -14,7 +16,6 @@ function PointOfInterestService(PoiModel) {
     return new Promise(function (resolve, reject) {
       model.save(function (err) {
         if (err) reject("Could not create the point of interest");
-
         resolve({
           message: "Point Created",
           point: model,
@@ -29,7 +30,6 @@ function PointOfInterestService(PoiModel) {
     return new Promise(function (resolve, reject) {
       PoiModel.find(filter, {}, { skip, limit }, function (err, points) {
         if (err) reject(err);
-
         resolve(points);
       });
     }).then(async (points) => {
@@ -51,7 +51,26 @@ function PointOfInterestService(PoiModel) {
     return new Promise(function (resolve, reject) {
       PoiModel.findById(id, function (err, point) {
         if (err) reject(err);
+        resolve(point);
+      });
+    });
+  }
 
+  function update(id, values) {
+    return new Promise(function (resolve, reject) {
+      PoiModel.findByIdAndUpdate(id, values, { new: true }, function (err, point) {
+        if (err) reject(err);
+        if (!point) reject("Point not found");
+        resolve(point);
+      });
+    });
+  }
+
+  function remove(id) {
+    return new Promise(function (resolve, reject) {
+      PoiModel.findByIdAndDelete(id, function (err, point) {
+        if (err) reject(err);
+        if (!point) reject("Point not found");
         resolve(point);
       });
     });

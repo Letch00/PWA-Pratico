@@ -56,6 +56,26 @@ function RoomService(RoomModel) {
         });
     }
 
+    function update(id, room) {
+        return new Promise(function (resolve, reject) {
+            RoomModel.findByIdAndUpdate(
+                id,
+                {
+                    name: room.name,
+                    description: room.description,
+                    available: room.available,
+                },
+                { new: true, runValidators: true },
+                function (err, updatedRoom) {
+                    if (err) return reject(err);
+                    if (!updatedRoom) return reject("Room not found");
+
+                    resolve(updatedRoom);
+                }
+            );
+        });
+    }
+
     return service;
 }
 

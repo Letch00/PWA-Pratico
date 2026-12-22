@@ -2,8 +2,8 @@ const bodyParser = require("body-parser");
 const express = require("express");
 const mongoose = require("mongoose");
 const Users = require("../data/users");
-const cookieParser = require('cookie-parser');
-const VerifyToken = require('../middleware/token');
+const cookieParser = require("cookie-parser");
+const VerifyToken = require("../middleware/token");
 
 function AuthRouter() {
   let router = express();
@@ -24,7 +24,7 @@ function AuthRouter() {
       });
   });
 
-  router.route("/register").post(function (req, res, next) {
+  router.route("/register").post(function (req, res) {
     const body = req.body;
 
     const newUser = {
@@ -49,7 +49,6 @@ function AuthRouter() {
       })
       .catch((err) => {
         res.status(500).send(err);
-        next();
       });
   });
 
@@ -62,17 +61,16 @@ function AuthRouter() {
   });
 
   router.route("/me").get(function (req, res) {
-    const User = mongoose.model('User');
-    const userId = req.roleUser.id || req.roleUser._id;
+    const User = mongoose.model("User");
 
-    User.findById(userId)
+    User.findById(req.id)
       .then((user) => {
         if (!user) {
           return res.status(404).send({ message: "Utilizador não encontrado" });
         }
         res.status(200).send({
           auth: true,
-          decoded: req.roleUser,
+          decoded: req.roleUser, // "admin" | "gestor" | "utilizador"
           user: {
             username: user.username,
             email: user.email,

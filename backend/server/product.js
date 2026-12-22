@@ -5,6 +5,7 @@ const Products = require("../data/product");
 const Users = require("../data/users");
 const VerifyToken = require("../middleware/token");
 const pagination = require("../middleware/pagination");
+const scopes = require("../data/users/scopes");
 
 function ProductRouter() {
   let router = express();
