@@ -49,10 +49,12 @@ function PointOfInterestService(PoiModel) {
 
   function find(id) {
     return new Promise(function (resolve, reject) {
-      PoiModel.findById(id, function (err, point) {
-        if (err) reject(err);
-        resolve(point);
-      });
+      PoiModel.findById(id)
+        .populate("room")
+        .exec(function (err, point) {
+          if (err) return reject(err);
+          resolve(point);
+        });
     });
   }
 

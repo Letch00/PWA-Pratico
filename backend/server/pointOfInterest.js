@@ -18,7 +18,7 @@ function PointRouter() {
   // backoffice — ANTES de /:pointId
   router.route("/backoffice").get(
     auth,
-    Users.autorize([scopes.Admin, scopes.Gestor, scopes.Utilizador]),
+    Users.autorize([scopes.Admin, scopes.Gestor]),
     pagination,
     function (req, res) {
       Points.findAll(req.pagination)
