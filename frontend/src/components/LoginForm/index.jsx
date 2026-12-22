@@ -8,7 +8,7 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [isLogged, setLogged] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const { setLogin } = useContext(UsersContext);
+  const { setLogin, refreshUser } = useContext(UsersContext);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -34,9 +34,9 @@ const Login = () => {
         }
         return response;
       })
-      .then((response) => {
+      .then(async (response) => {
         if (response.auth) {
-          setLogin(true);
+          await refreshUser();
           setLogged(true);
         }
       })

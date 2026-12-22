@@ -367,4 +367,25 @@
   .ga-topbar {
     padding: 0 14px;
   }
+
+  .ga-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.ga-logout {
+    padding: 9px 15px;
+    border: 1px solid #e5caca;
+    border-radius: 8px;
+    background: #fff1f1;
+    color: #a83232;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+        background: #a83232;
+        color: white;
+    }
+}
 }
