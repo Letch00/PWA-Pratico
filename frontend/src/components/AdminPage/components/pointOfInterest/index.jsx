@@ -68,7 +68,11 @@ export default function PointOfInterestAdmin() {
 
       <div style={{ background: "#fffdf8", borderRadius: 12, padding: 22, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
         <h2 style={{ margin: "0 0 14px", fontSize: 18 }}> Pontos de interesse registadas ({filteredPoints.length})</h2>
-
+        
+          <Link to="/admin/points/new" style={{ display: "inline-block", marginBottom: 20, padding: "12px 20px", borderRadius: 8, background: "#1f4d3a", color: "#fff", fontWeight: 600, fontSize: 13, textDecoration: "none" }}>
+            Novo ponto
+          </Link>
+        
         {loading ? (
           <p style={{ color: "#7a857f" }}>A carregar…</p>
         ) : (
@@ -100,6 +104,7 @@ export default function PointOfInterestAdmin() {
                         Editar
                       </Link>
                     </td>
+
                   </tr>
                 );
               })}
