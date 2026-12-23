@@ -3,6 +3,7 @@ function RatingService(RatingModel) {
         create,
         findAll,
         find,
+        average,
     };
 
     function create(rating) {
@@ -26,7 +27,7 @@ function RatingService(RatingModel) {
         const { limit, skip } = pagination;
 
         return new Promise(function (resolve, reject) {
-            RatingModel.find({}, {}, { skip, limit }, function (err, ratings) {
+            RatingModel.find({}, {}, { skip, limit, sort: { createdAt: -1 } }, function (err, ratings) {
                 if (err) reject(err);
 
                 resolve(ratings);
@@ -52,6 +53,25 @@ function RatingService(RatingModel) {
                 if (err) reject(err);
 
                 resolve(rating);
+            });
+        });
+    }
+
+    // média das notas e número de avaliações
+    function average() {
+        return new Promise(function (resolve, reject) {
+            RatingModel.find({}, function (err, ratings) {
+                if (err) return reject(err);
+
+                let sum = 0;
+                ratings.forEach((rating) => {
+                    sum += rating.score;
+                });
+
+                resolve({
+                    total: ratings.length,
+                    average: ratings.length ? Number((sum / ratings.length).toFixed(1)) : 0,
+                });
             });
         });
     }

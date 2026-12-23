@@ -3,6 +3,8 @@ function RouteService(RouteModel) {
     create,
     findAll,
     find,
+    update,
+    remove,
   };
 
   function create(route) {
@@ -23,15 +25,18 @@ function RouteService(RouteModel) {
     });
   }
 
+  // os pontos vêm preenchidos (populate) para a lista poder mostrar a imagem
   function findAll(pagination, filter = {}) {
     const { limit, skip } = pagination;
 
     return new Promise(function (resolve, reject) {
-      RouteModel.find(filter, {}, { skip, limit }, function (err, routes) {
-        if (err) reject(err);
+      RouteModel.find(filter, {}, { skip, limit })
+        .populate("points", "title image")
+        .exec(function (err, routes) {
+          if (err) reject(err);
 
-        resolve(routes);
-      });
+          resolve(routes);
+        });
     }).then(async (routes) => {
       const total = await RouteModel.count(filter);
 
@@ -49,13 +54,45 @@ function RouteService(RouteModel) {
 
   function find(id) {
     return new Promise(function (resolve, reject) {
-      RouteModel.find(id)
-        .populate("points", "title image")
+      RouteModel.findById(id)
+        .populate("points", "title image description")
         .exec(function (err, route) {
           if (err) reject(err);
 
           resolve(route);
         });
+    });
+  }
+
+  function update(id, route) {
+    return new Promise(function (resolve, reject) {
+      // só atualiza os campos que vieram no pedido
+      const values = {};
+      ["name", "description", "estimatedMinutes", "points", "published"].forEach((field) => {
+        if (route[field] !== undefined) values[field] = route[field];
+      });
+
+      RouteModel.findByIdAndUpdate(
+        id,
+        values,
+        { new: true, runValidators: true },
+        function (err, routeUpdated) {
+          if (err) return reject(err);
+          if (!routeUpdated) return reject("Route not found");
+
+          resolve(routeUpdated);
+        }
+      );
+    });
+  }
+
+  function remove(id) {
+    return new Promise(function (resolve, reject) {
+      RouteModel.findByIdAndDelete(id, function (err) {
+        if (err) reject("Could not remove the route");
+
+        resolve();
+      });
     });
   }
 

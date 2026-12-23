@@ -50,7 +50,7 @@ function OrderRouter(io) {
   // Gestor/Admin muda o estado (confirmed -> ready -> delivered)
   router
     .route("/:orderId")
-    .put(auth, Users.autorize(["admin", "manager"]), function (req, res) {
+    .put(auth, Users.autorize([scopes.Admin, scopes.Gestor]), function (req, res) {
       Orders.update(req.params.orderId, { status: req.body.status })
         .then((order) => {
           if (req.body.status === "ready") {

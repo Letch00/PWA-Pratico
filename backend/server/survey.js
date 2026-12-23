@@ -5,6 +5,7 @@ const Surveys = require("../data/survey");
 const Users = require("../data/users");
 const VerifyToken = require("../middleware/token");
 const pagination = require("../middleware/pagination");
+const scopes = require("../data/users/scopes");
 
 function SurveyRouter() {
   let router = express();
@@ -23,7 +24,7 @@ function SurveyRouter() {
         .catch((err) => res.status(500).send({ message: err }));
     })
     // Gestor/Admin: todas as respostas
-    .get(auth, Users.autorize(["admin", "manager"]), pagination, function (req, res) {
+    .get(auth, Users.autorize([scopes.Admin, scopes.Gestor]), pagination, function (req, res) {
       Surveys.findAll(req.pagination)
         .then((result) => res.status(200).send(result))
         .catch((err) => res.status(500).send({ message: err }));

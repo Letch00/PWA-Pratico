@@ -4,6 +4,7 @@ function ProductService(ProductModel) {
     findAll,
     find,
     update,
+    remove,
   };
 
   function create(product) {
@@ -64,6 +65,16 @@ function ProductService(ProductModel) {
         if (err) reject("Could not update the product");
 
         resolve(productUpdated);
+      });
+    });
+  }
+
+  function remove(id) {
+    return new Promise(function (resolve, reject) {
+      ProductModel.findByIdAndDelete(id, function (err) {
+        if (err) reject("Could not remove the product");
+
+        resolve();
       });
     });
   }

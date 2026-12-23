@@ -1,42 +1,50 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Sidebar from '../sidebar';
 import Header from '../Header';
 import styles from './styles.module.scss';
-
-const products = [
-  {
-    id: 1,
-    name: 'Livro de memórias',
-    price: 24.9,
-    image: 'https://picsum.photos/id/24/400/300',
-  },
-  {
-    id: 2,
-    name: 'Coleção de postais',
-    price: 6.5,
-    image: 'https://picsum.photos/id/1015/400/300',
-  },
-  {
-    id: 3,
-    name: 'Caneca do museu',
-    price: 9.9,
-    image: 'https://picsum.photos/id/30/400/300',
-  },
-];
+import { apiFetch } from '../../services/api/config';
 
 export default function Shop() {
-  const [overallRating, setOverallRating] = useState(0);
-  const [clarityRating, setClarityRating] = useState(0);
-  const [comment, setComment] = useState('');
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const [username, setUsername] = useState('');
+  const [score, setScore] = useState(0);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    apiFetch('/products?limit=50')
+      .then((res) => {
+        if (!res.ok) throw new Error('Erro ao carregar os produtos');
+        return res.json();
+      })
+      .then((result) => setProducts(result.data))
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log({
-      overallRating,
-      clarityRating,
-      comment,
-    });
-    alert('Avaliação enviada!');
+
+    if (!score) {
+      alert('Escolhe uma classificação');
+      return;
+    }
+
+    apiFetch('/ratings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, score, message }),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error('Erro ao enviar a avaliação');
+        setUsername('');
+        setScore(0);
+        setMessage('');
+        alert('Avaliação enviada!');
+      })
+      .catch((err) => alert(err.message));
   };
 
   const renderStars = (value, setValue) => {
@@ -67,15 +75,21 @@ export default function Shop() {
           <h2 className={styles.title}>Loja do museu</h2>
           <p className={styles.subtitle}>Recordações e avaliação da visita.</p>
 
+          {loading && <p>A carregar produtos...</p>}
+          {error && <p>{error}</p>}
+          {!loading && !error && products.length === 0 && <p>Sem produtos disponíveis.</p>}
+
           <div className={styles.productsGrid}>
             {products.map((product) => (
-              <div key={product.id} className={styles.productCard}>
+              <div key={product._id} className={styles.productCard}>
                 <div className={styles.imageWrapper}>
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className={styles.productImage}
-                  />
+                  {product.image && (
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className={styles.productImage}
+                    />
+                  )}
                 </div>
                 <div className={styles.productBody}>
                   <h3 className={styles.productName}>{product.name}</h3>
@@ -87,28 +101,31 @@ export default function Shop() {
             ))}
           </div>
 
-          
           <div className={styles.ratingBox}>
             <h3 className={styles.ratingTitle}>Avalia a tua visita</h3>
 
             <form onSubmit={handleSubmit}>
               <div className={styles.ratingRow}>
-                <span className={styles.ratingLabel}>Classificação global</span>
-                {renderStars(overallRating, setOverallRating)}
-              </div>
-
-              <div className={styles.ratingRow}>
-                <span className={styles.ratingLabel}>Clareza dos conteúdos</span>
-                {renderStars(clarityRating, setClarityRating)}
+                <span className={styles.ratingLabel}>Classificação</span>
+                {renderStars(score, setScore)}
               </div>
 
               <div className={styles.commentRow}>
                 <input
                   type="text"
-                  placeholder="Comentário opcional..."
+                  placeholder="O teu nome"
                   className={styles.commentInput}
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                />
+                <input
+                  type="text"
+                  placeholder="Comentário"
+                  className={styles.commentInput}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  required
                 />
                 <button type="submit" className={styles.submitBtn}>
                   Enviar avaliação

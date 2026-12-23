@@ -1,16 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Sidebar from '../sidebar';
 import Header from '../Header';
 import styles from './styles.module.scss';
 import { apiFetch } from '../../services/api/config';
-
-// o schema dos percursos não tem imagem, por isso usamos estas por ordem
-const IMAGES = [
-  'https://picsum.photos/id/1015/400/300',
-  'https://picsum.photos/id/1016/400/300',
-  'https://picsum.photos/id/1018/400/300',
-  'https://picsum.photos/id/1020/400/300',
-];
 
 export default function Percursos() {
   const [routes, setRoutes] = useState([]);
@@ -68,14 +61,16 @@ export default function Percursos() {
 
           {/* Cards */}
           <div className={styles.cardsGrid}>
-            {filtered.map((route, index) => (
+            {filtered.map((route) => (
               <div key={route._id} className={styles.card}>
                 <div className={styles.imageWrapper}>
-                  <img
-                    src={IMAGES[index % IMAGES.length]}
-                    alt={route.name}
-                    className={styles.cardImage}
-                  />
+                  {route.points[0]?.image && (
+                    <img
+                      src={route.points[0].image}
+                      alt={route.name}
+                      className={styles.cardImage}
+                    />
+                  )}
                 </div>
 
                 <div className={styles.cardBody}>
@@ -83,9 +78,9 @@ export default function Percursos() {
                   <p className={styles.cardInfo}>
                     {route.points.length} pontos · {route.estimatedMinutes} min
                   </p>
-                  <a href={`/percursos/${route._id}`} className={styles.cardLink}>
+                  <Link to={`/routes/${route._id}`} className={styles.cardLink}>
                     Ver percurso →
-                  </a>
+                  </Link>
                 </div>
               </div>
             ))}

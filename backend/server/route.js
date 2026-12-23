@@ -14,37 +14,83 @@ function RouteRouter() {
   router.use(bodyParser.urlencoded({ limit: "100mb", extended: true }));
 
   const auth = [cookieParser(), VerifyToken];
+  const backoffice = Users.autorize([scopes.Admin, scopes.Gestor, scopes.Utilizador]);
+
+  // backoffice: todos os percursos (também rascunhos) — ANTES de /:routeId
+  router.route("/backoffice").get(auth, backoffice, pagination, function (req, res) {
+    Routes.findAll(req.pagination, { custom: false })
+      .then((result) => res.status(200).send(result))
+      .catch((err) => res.status(500).send({ message: err }));
+  });
+
+  router.route("/backoffice/:routeId").get(auth, backoffice, function (req, res) {
+    Routes.find(req.params.routeId)
+      .then((route) => {
+        if (!route) return res.status(404).send({ message: "Route not found" });
+        res.status(200).send(route);
+      })
+      .catch((err) => res.status(500).send({ message: err }));
+  });
 
   router
     .route("/")
-    // público
+    // público: só os publicados
     .get(pagination, function (req, res) {
       Routes.findAll(req.pagination, { published: true, custom: false })
         .then((result) => res.status(200).send(result))
         .catch((err) => res.status(500).send({ message: err }));
     })
-    // backoffice
-    .post(auth, Users.autorize(["admin", "manager", "user"]), function (req, res) {
+    .post(auth, backoffice, function (req, res) {
       let body = req.body;
       // o Utilizador só cria rascunhos
-      if (req.roleUser === "user") body.published = false;
+      if (req.roleUser === scopes.Utilizador) body.published = false;
 
       Routes.create(body)
         .then((result) => res.status(201).send(result))
         .catch((err) => res.status(500).send({ message: err }));
     });
 
-  // público: percurso por id (com os pontos já preenchidos)
-  router.route("/:routeId").get(function (req, res) {
-    Routes.find(req.params.routeId)
-      .then((route) => {
-        if (!route || !route.published) {
-          return res.status(404).send({ message: "Route not found" });
-        }
-        res.status(200).send(route);
-      })
-      .catch((err) => res.status(500).send({ message: err }));
-  });
+  router
+    .route("/:routeId")
+    // público: percurso por id (com os pontos preenchidos)
+    .get(function (req, res) {
+      Routes.find(req.params.routeId)
+        .then((route) => {
+          if (!route || !route.published) {
+            return res.status(404).send({ message: "Route not found" });
+          }
+          res.status(200).send(route);
+        })
+        .catch((err) => res.status(500).send({ message: err }));
+    })
+    .put(auth, backoffice, function (req, res) {
+      Routes.find(req.params.routeId)
+        .then((route) => {
+          if (!route) return res.status(404).send({ message: "Route not found" });
+
+          const body = { ...req.body };
+
+          // o Utilizador não pode publicar nem alterar percursos publicados
+          if (req.roleUser === scopes.Utilizador) {
+            if (route.published) {
+              return res.status(403).send({
+                message: "Só o Gestor ou o Administrador podem alterar percursos publicados.",
+              });
+            }
+            body.published = false;
+          }
+
+          return Routes.update(req.params.routeId, body).then((updated) =>
+            res.status(200).send(updated)
+          );
+        })
+        .catch((err) => res.status(500).send({ message: err }));
+    })
+    .delete(auth, Users.autorize([scopes.Admin]), function (req, res) {
+      Routes.remove(req.params.routeId)
+        .then(() => res.status(204).send())
+        .catch((err) => res.status(500).send({ message: err }));
+    });
 
   return router;
 }
