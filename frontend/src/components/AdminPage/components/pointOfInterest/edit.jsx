@@ -96,7 +96,7 @@ export default function PointOfInterestEdit() {
           <button onClick={save} disabled={saving} style={{ padding: "10px 18px", borderRadius: 8, border: 0, background: "#1f4d3a", color: "#fff", fontWeight: 600, fontSize: 13, cursor: "pointer", opacity: saving ? 0.6 : 1 }}>
             {saving ? "A guardar…" : "Guardar alterações"}
           </button>
-          <button onClick={() => navigate("/admin/pontos")} style={{ padding: "10px 18px", borderRadius: 8, border: 0, background: "#1f4d3a", color: "#fff", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>
+          <button onClick={() => navigate("/admin/points")} style={{ padding: "10px 18px", borderRadius: 8, border: 0, background: "#1f4d3a", color: "#fff", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>
             Voltar aos pontos
           </button>
         </div>
@@ -127,7 +127,7 @@ export default function PointOfInterestEdit() {
               <select value={form.room} onChange={(e) => setForm({ ...form, room: e.target.value })} style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1px solid transparent", background: "#f1efe8", fontSize: 13 }}>
                 <option value="">Selecionar sala</option>
                 {rooms.map((r) => (
-                  <option key={r._id} value={r._id}>Sala {r.number} · {r.name}</option>
+                  <option key={r._id} value={r._id}>{r.name}</option>
                 ))}
               </select>
             </label>

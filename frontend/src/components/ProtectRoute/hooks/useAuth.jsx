@@ -11,7 +11,7 @@ export const useAuth = () => {
         })
         .then((response) => response.json())
         .then((response) => {
-            const isAdmin = response.auth && ["admin", "gerente", "utilizador"].includes(response.decoded);
+            const isAdmin = response.auth && ["admin", "gestor", "utilizador"].includes(response.decoded);
             setValidLogin(isAdmin);
         })
         .catch(() => {

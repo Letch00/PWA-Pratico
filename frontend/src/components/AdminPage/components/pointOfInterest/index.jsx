@@ -92,7 +92,7 @@ export default function PointOfInterestAdmin() {
                   <tr key={p._id} style={{ borderBottom: "1px solid #e6e2d8" }}>
                     <td style={{ padding: "12px", fontWeight: 600 }}>{p.title}</td>
                     <td style={{ padding: "12px", color: "#7a857f" }}>
-                      {room ? `Sala ${room.number} · ${room.name}` : p.category}
+                      {room ? room.name : p.category}
                     </td>
                     <td style={{ padding: "12px" }}>
                       <span style={{ padding: "4px 10px", borderRadius: 999, fontSize: 11, fontWeight: 600, background: p.published ? "#dcebdc" : "#f5e7c8", color: p.published ? "#1f4d3a" : "#8a6d1f" }}>

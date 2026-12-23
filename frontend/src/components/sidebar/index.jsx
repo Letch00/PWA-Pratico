@@ -5,7 +5,8 @@ import styles from './styles.module.scss';
 const menuItems = [
   { id: 'general', label: 'Visão geral', icon: '▦', path: '/' },
   { id: 'museu', label: 'Museu', icon: '⌂', path: '/museum' },
-  { id: 'rooms', label: 'Salas e pontos', icon: '◎', path: '/pointsOfInterest' },
+  { id: 'points', label: 'Pontos de interesse', icon: '◎', path: '/pointsOfInterest' },
+  { id: 'rooms', label: 'Salas', icon: '⌂', path: '/room' },
   { id: 'routes', label: 'Percursos', icon: '↪', path: '/routes' },
   { id: 'challenges', label: 'Desafios', icon: '◆', path: '/challenges' },
   { id: 'satisfacao', label: 'Satisfação', icon: '♡', path: '/ratings' }, //MUDAR ISTO PARA INGLES

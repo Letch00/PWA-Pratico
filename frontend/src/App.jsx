@@ -27,7 +27,8 @@ import RouteEdit from "./components/AdminPage/components/route/edit";
 import ShopAdmin from "./components/AdminPage/components/shop";
 import ShopEdit from "./components/AdminPage/components/shop/edit";
 import UsersAdmin from "./components/AdminPage/components/users"
-
+import Room from "./components/room"
+import RoomDetails from "./components/room/detail";
 function App() {
     const router = createBrowserRouter([
         {
@@ -90,8 +91,15 @@ function App() {
             path: "/profile",
             element: <Profile />
         },
-
-
+        {
+            path: "/room",
+            element: <Room />
+        },
+        {
+            path:"/rooms/:roomId",
+            element: <RoomDetails />
+        },
+        
 
         {
             path: "/pointsOfInterest",

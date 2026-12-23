@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import Sidebar from "../sidebar";
 import Header from "../Header";
 import { apiFetch } from "../../services/api/config";
-import styles from "./styles.module.scss";
+import styles from "./details.module.scss";
 
 export default function PointOfInterestDetails() {
     const { pointId } = useParams();

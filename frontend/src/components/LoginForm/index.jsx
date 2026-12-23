@@ -1,6 +1,6 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { UsersContext } from "../../contexts/UsersProvider/UsersContext"; // ajusta o caminho se necessário
+import { UsersContext } from "../../contexts/UsersProvider/UsersContext";
 import styles from "./styles.module.scss";
 
 const Login = () => {
@@ -8,7 +8,19 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [isLogged, setLogged] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const { setLogin, refreshUser } = useContext(UsersContext);
+  const [museumName, setMuseumName] = useState("Casa da Memória");
+  const { refreshUser } = useContext(UsersContext);
+
+  useEffect(() => {
+    fetch("/api/museum")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.name) {
+          setMuseumName(data.name);
+        }
+      })
+      .catch((err) => console.error(err));
+  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -17,7 +29,7 @@ const Login = () => {
     fetch("/api/auth/login", {
       headers: { "Content-Type": "application/json" },
       method: "POST",
-      credentials: "include", // O browser guarda o cookie HttpOnly enviado pelo backend
+      credentials: "include",
       body: JSON.stringify({ username, password }),
     })
       .then(async (r) => {
@@ -55,18 +67,18 @@ const Login = () => {
         <div className={styles.brandColumn}>
           <div className={styles.logo}>
             <span className={styles.logoTop}>MUSEU</span>
-            <span className={styles.logoBottom}>CASA DA MEMÓRIA</span>
+            <span className={styles.logoBottom}>{museumName.toUpperCase()}</span>
           </div>
 
           <div className={styles.brandContent}>
             <p className={styles.eyebrow}>ÁREA RESERVADA</p>
-            <h2>Bem-vindo de volta à Casa da Memória.</h2>
+            <h2>Bem-vindo de volta à {museumName}.</h2>
             <p>
               Inicia sessão para aceder ao guia digital, explorar percursos e gerir o teu perfil.
             </p>
           </div>
 
-          <div className={styles.brandFooter}>© 2026 Museu Casa da Memória</div>
+          <div className={styles.brandFooter}>© 2026 Museu {museumName}</div>
         </div>
 
         <div className={styles.formColumn}>

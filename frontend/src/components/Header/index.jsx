@@ -1,5 +1,4 @@
-
-import React, { useContext, useState } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { UsersContext } from "../../contexts/UsersProvider/UsersContext";
 import styles from "./styles.module.scss";
@@ -8,6 +7,21 @@ export default function Header() {
   const { isLogged, setLogin, role } = useContext(UsersContext);
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [museumName, setMuseumName] = useState("Casa da Memória"); // Valor inicial enquanto carrega
+
+  useEffect(() => {
+    fetch("/api/museum")
+      .then((res) => {
+        if (!res.ok) throw new Error("Erro ao carregar dados do museu");
+        return res.json();
+      })
+      .then((data) => {
+        if (data?.name) {
+          setMuseumName(data.name);
+        }
+      })
+      .catch((err) => console.error(err));
+  }, []);
 
   const canAccessAdmin = ["admin", "gestor"].includes(
     role?.toLowerCase()
@@ -38,7 +52,7 @@ export default function Header() {
 
   return (
     <header className={styles.header}>
-      <h1 className={styles.title}>Casa da Memória</h1>
+      <h1 className={styles.title}>{museumName}</h1>
 
       <div className={styles.rightActions}>
         <span className={styles.subtitle}>

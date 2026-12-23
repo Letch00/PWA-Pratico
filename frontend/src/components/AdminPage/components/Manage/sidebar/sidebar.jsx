@@ -17,7 +17,7 @@ const NAV = [
 
 export default function SideBar() {
 
-    const { setLogin } = useContext(UsersContext);
+    const { setLogin, role } = useContext(UsersContext);
     const navigate = useNavigate();
 
     const handleLogout = async () => {
@@ -52,7 +52,7 @@ export default function SideBar() {
                 </div>
 
                 <nav>
-                    {NAV.map((item) => (
+                    {NAV.filter((item) => item.to !== "/admin/users" || role === "admin").map((item) => (
                         <NavLink
                             key={item.to}
                             to={item.to}
@@ -71,7 +71,7 @@ export default function SideBar() {
                     <strong>Casa da Memória</strong>
 
                     <div className="ga-topbar-actions">
-                        <span>Ana Martins · Administradora</span>
+                        <span>{role === "admin" ? "Administrador" : "Gestor"}</span>
 
                         <button
                             type="button"
