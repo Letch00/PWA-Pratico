@@ -18,6 +18,7 @@ import PointOfInterestEdit from "./components/AdminPage/components/pointOfIntere
 import PointOfInterestAdmin from "./components/AdminPage/components/pointOfInterest/index"
 import RoomAdmin from "./components/AdminPage/components/room";
 import RoomEdit from "./components/AdminPage/components/room/edit";
+import Rooms from "./components/room";
 import RegisterPage from "./components/RegisterPage";
 import PointOfInterestCreate from "./components/AdminPage/components/pointOfInterest/create";
 import PointOfInterestDetails from "./components/pointOfInterest/detail";
@@ -27,8 +28,7 @@ import RouteEdit from "./components/AdminPage/components/route/edit";
 import ShopAdmin from "./components/AdminPage/components/shop";
 import ShopEdit from "./components/AdminPage/components/shop/edit";
 import UsersAdmin from "./components/AdminPage/components/users"
-import Room from "./components/room"
-import RoomDetails from "./components/room/detail";
+
 function App() {
     const router = createBrowserRouter([
         {
@@ -50,13 +50,16 @@ function App() {
                 { path: "rooms", element: <RoomAdmin /> },
                 { path: "rooms/:roomId", element: <RoomEdit /> },
 
-                { path: "routes", element: <RouteAdmin /> },
-                { path: "routes/:routeId", element: <RouteDetail /> },
-                { path: "routes/:routeId/edit", element: <RouteEdit /> },
-                { path: "shop", element: <ShopAdmin /> },
-                { path: "shop/:productId", element: <ShopEdit /> },
+                { path: "percursos", element: <RouteAdmin /> },
+                { path: "percursos/:routeId", element: <RouteEdit /> },
+                { path: "loja", element: <ShopAdmin /> },
+                { path: "loja/:productId", element: <ShopEdit /> },
                 { path: "users", element: <UsersAdmin /> },
             ],
+        },
+        {
+            path: "/rooms",
+            element: <Rooms />,
         },
         {
             path: "/routes",
@@ -91,15 +94,8 @@ function App() {
             path: "/profile",
             element: <Profile />
         },
-        {
-            path: "/room",
-            element: <Room />
-        },
-        {
-            path:"/rooms/:roomId",
-            element: <RoomDetails />
-        },
-        
+
+
 
         {
             path: "/pointsOfInterest",

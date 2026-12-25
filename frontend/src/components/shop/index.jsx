@@ -93,6 +93,9 @@ export default function Shop() {
                 </div>
                 <div className={styles.productBody}>
                   <h3 className={styles.productName}>{product.name}</h3>
+                  <p>{product.category}</p>
+                  <p>{product.description}</p>
+                  <p>{product.stock > 0 ? `Em stock: ${product.stock}` : 'Esgotado'}</p>
                   <p className={styles.productPrice}>
                     {product.price.toFixed(2).replace('.', ',')} €
                   </p>
