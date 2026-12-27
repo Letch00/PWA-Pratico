@@ -1,42 +1,60 @@
-import react from "react";
-import { beforeEach, describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react"
+import React from "react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import userEvent from "@testing-library/user-event";
-import { UsersContext } from "../../contexts/UsersProvider"
-import Header from "."
-import { before } from "lodash";
+import { UsersContext } from "../../contexts/UsersProvider";
+import Header from ".";
 
 describe("Header", () => {
-    let countUsers;
-
     beforeEach(() => {
-        countUsers = 0;
+        // o Header pede o nome do museu à API; aqui respondemos nós
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(() =>
+                Promise.resolve({
+                    ok: true,
+                    json: () => Promise.resolve({ name: "Museu Teste" }),
+                })
+            )
+        );
     });
 
-    const renderComponent = (component, value = { countUsers }) => {
-        return (
-            <UsersContext.Provider value={value}>
-                {component}
-            </UsersContext.Provider>
-        )
-    }
-
-    it("renders correctly the component", () => {
-        const { container } = render(renderComponent(<Header />));
-
-        expect(container).toMatchSnapshot();
+    afterEach(() => {
+        vi.unstubAllGlobals();
     });
 
-    describe("when count is more than 0", () => {
-        beforeEach(() => {
-            countUsers = 1;
+    // o Header usa useNavigate, por isso tem de estar dentro de um Router
+    const renderComponent = (value) => {
+        return render(
+            <MemoryRouter>
+                <UsersContext.Provider value={value}>
+                    <Header />
+                </UsersContext.Provider>
+            </MemoryRouter>
+        );
+    };
+
+    it("mostra o nome do museu vindo da API", async () => {
+        renderComponent({ isLogged: false, role: null });
+
+        expect(await screen.findByText("Museu Teste")).toBeInTheDocument();
+        expect(screen.getByText("Guia digital do museu")).toBeInTheDocument();
+    });
+
+    it("não mostra o painel de administração a um visitante", async () => {
+        renderComponent({ isLogged: false, role: null });
+
+        await screen.findByText("Museu Teste");
+        expect(screen.queryByText("Painel de administração")).not.toBeInTheDocument();
+    });
+
+    describe.each(["admin", "gestor", "utilizador"])("quando o perfil é %s", (role) => {
+        it("mostra a ligação para o painel de administração", async () => {
+            renderComponent({ isLogged: true, role });
+
+            await screen.findByText("Museu Teste");
+            expect(screen.getByText("Painel de administração")).toBeInTheDocument();
         });
-
-        it("renders the component correctly", () => {
-            render(renderComponent(<Header />, { countUsers }));
-
-            expect(screen.getByText(`Users: ${countUsers}`)).toBeInTheDocument();
-        })
-    })
+    });
 });

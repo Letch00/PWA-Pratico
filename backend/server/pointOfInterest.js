@@ -18,10 +18,13 @@ function PointRouter() {
   // backoffice — ANTES de /:pointId
   router.route("/backoffice").get(
     auth,
-    Users.autorize([scopes.Admin, scopes.Gestor]),
+    Users.autorize([scopes.Admin, scopes.Gestor, scopes.Utilizador]),
     pagination,
     function (req, res) {
-      Points.findAll(req.pagination)
+      // o Utilizador só vê (e edita) rascunhos
+      const filter = req.roleUser === scopes.Utilizador ? { published: false } : {};
+
+      Points.findAll(req.pagination, filter)
         .then((result) => res.status(200).send(result))
         .catch((err) => res.status(500).send({ message: err }));
     }

@@ -23,7 +23,7 @@ export default function Header() {
       .catch((err) => console.error(err));
   }, []);
 
-  const canAccessAdmin = ["admin", "gestor"].includes(
+  const canAccessAdmin = ["admin", "gestor", "utilizador"].includes(
     role?.toLowerCase()
   );
 

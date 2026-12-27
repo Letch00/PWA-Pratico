@@ -28,7 +28,6 @@ import RouteEdit from "./components/AdminPage/components/route/edit";
 import ShopAdmin from "./components/AdminPage/components/shop";
 import ShopEdit from "./components/AdminPage/components/shop/edit";
 import UsersAdmin from "./components/AdminPage/components/users"
-import StockNotifications from "./components/StockNotifications";
 
 function App() {
     const router = createBrowserRouter([
@@ -39,7 +38,7 @@ function App() {
         {
             path: "/admin",
             element: (
-                <ProtectedRoute roles={["admin", "gestor"]}>
+                <ProtectedRoute roles={["admin", "gestor", "utilizador"]}>
                     <SideBar />
                 </ProtectedRoute>
             ),
@@ -113,7 +112,6 @@ function App() {
         <div className={styles.App}>
             <ThemeProvider>
                 <ToastContainer />
-                <StockNotifications />
                 <UsersProvider>
                     <RouterProvider router={router} />
                 </UsersProvider>

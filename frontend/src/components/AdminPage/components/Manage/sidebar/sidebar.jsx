@@ -4,6 +4,15 @@ import { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { UsersContext } from "../../../../../contexts/UsersProvider/UsersContext.jsx";
 
+// quem pode ver cada ligação (as que não estão aqui são para todos)
+const ONLY = {
+    "/admin/users": ["admin"],
+    "/admin/loja": ["admin", "gestor"],
+    "/admin/satisfacao": ["admin", "gestor"],
+};
+
+const ROLE_LABEL = { admin: "Administrador", gestor: "Gestor", utilizador: "Utilizador" };
+
 const NAV = [
     { to: "/admin", label: "Visão geral", icon: "▦" },
     { to: "/admin/points", label: "Pontos de interesse", icon: "◎" },
@@ -52,7 +61,7 @@ export default function SideBar() {
                 </div>
 
                 <nav>
-                    {NAV.filter((item) => item.to !== "/admin/users" || role === "admin").map((item) => (
+                    {NAV.filter((item) => !ONLY[item.to] || ONLY[item.to].includes(role)).map((item) => (
                         <NavLink
                             key={item.to}
                             to={item.to}
@@ -71,7 +80,7 @@ export default function SideBar() {
                     <strong>Casa da Memória</strong>
 
                     <div className="ga-topbar-actions">
-                        <span>{role === "admin" ? "Administrador" : "Gestor"}</span>
+                        <span>{ROLE_LABEL[role]}</span>
 
                         <button
                             type="button"

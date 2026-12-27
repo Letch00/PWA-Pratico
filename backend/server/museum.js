@@ -1,10 +1,21 @@
+const bodyParser = require("body-parser");
 const express = require("express");
+const cookieParser = require("cookie-parser");
 const Museum = require("../data/museum");
+const Users = require("../data/users");
+const scopes = require("../data/users/scopes");
+const VerifyToken = require("../middleware/token");
 
 function MuseumRouter() {
   let router = express();
 
-  router.route("/")
+  router.use(bodyParser.json({ limit: "100mb" }));
+
+  const auth = [cookieParser(), VerifyToken];
+
+  router
+    .route("/")
+    // público: dados do museu
     .get(function (req, res) {
       Museum.find()
         .then((museum) => {
@@ -13,7 +24,8 @@ function MuseumRouter() {
         })
         .catch((err) => res.status(500).send({ message: err }));
     })
-    .post(function (req, res) {
+    // só o Administrador configura o museu
+    .post(auth, Users.autorize([scopes.Admin]), function (req, res) {
       Museum.create(req.body)
         .then((result) => res.status(201).send(result))
         .catch((err) => res.status(500).send({ message: err }));
