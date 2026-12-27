@@ -23,7 +23,7 @@ const io = socketIo(server, {
     origin: "http://*:*",
   },
 });
-
+app.set("io", io);
 io.on("connection", (socket) => {
   console.log("Socket, new connection", socket.id);
 

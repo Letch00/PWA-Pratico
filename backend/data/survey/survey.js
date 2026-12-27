@@ -10,9 +10,9 @@ const ratingField = {
 
 const surveySchema = new mongoose.Schema({
   session: { type: mongoose.Schema.Types.ObjectId, ref: 'VisitorSession', required: true, unique: true },    // uma resposta por sessão de visita
-  overallRating: ratingField,    // classificação global de 1 a 5
-  clarityRating: ratingField,    // clareza dos conteúdos de 1 a 5
-  comment: { type: String },    // opcional
+  overallRating: ratingField,  
+  clarityRating: ratingField,  
+  comment: { type: String }, 
   date: { type: Date, default: Date.now },
 });
 

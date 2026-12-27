@@ -22,7 +22,6 @@ function MessageService(MessageModel) {
     });
   }
 
-  // chat history of one session (oldest first)
   function findBySession(session) {
     return new Promise(function (resolve, reject) {
       MessageModel.find({ session }, {}, { sort: { createdAt: 1 } }, function (err, messages) {

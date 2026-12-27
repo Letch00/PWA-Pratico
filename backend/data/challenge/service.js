@@ -23,7 +23,7 @@ function ChallengeService(ChallengeModel) {
     });
   }
 
-  // challenges of one point of interest
+  // challenges do ponto de intereses
   function findByPoint(point) {
     return new Promise(function (resolve, reject) {
       ChallengeModel.find({ point }, function (err, challenges) {

@@ -12,7 +12,6 @@ let PointOfInterestSchema = new Schema({
   videos: [String],
   gallery: [String],
 
-  // NOVO: configuração de apresentação no guia
   layout: {
     type: String,
     enum: ["image-featured", "image-text"],

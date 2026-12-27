@@ -24,7 +24,6 @@ function OrderService(OrderModel) {
     });
   }
 
-  // Manager/Admin: filter can have { status } or { createdAt: { $gte, $lte } }
   function findAll(pagination, filter = {}) {
     const { limit, skip } = pagination;
 
@@ -49,7 +48,6 @@ function OrderService(OrderModel) {
     });
   }
 
-  // orders of one visitor session
   function findBySession(session) {
     return new Promise(function (resolve, reject) {
       OrderModel.find({ session }, function (err, orders) {
@@ -60,7 +58,6 @@ function OrderService(OrderModel) {
     });
   }
 
-  // used to change the status (confirmed -> ready -> delivered)
   function update(id, order) {
     return new Promise(function (resolve, reject) {
       OrderModel.findByIdAndUpdate(id, order, { new: true }, function (err, orderUpdated) {

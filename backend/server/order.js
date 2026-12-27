@@ -17,9 +17,7 @@ function OrderRouter(io) {
 
   router
     .route("/")
-    // visitante cria a encomenda
     .post(function (req, res) {
-      // TODO: validar stock e preços com Products.find e calcular o total aqui
       Orders.create(req.body)
         .then((result) => {
           io.sockets.emit("admin_notifications", {
@@ -30,7 +28,6 @@ function OrderRouter(io) {
         })
         .catch((err) => res.status(500).send({ message: err }));
     })
-    // Gestor/Admin: todas (?status=ready)
     .get(auth, Users.autorize([scopes.Admin, scopes.Gestor]), pagination, function (req, res) {
       let filter = {};
       if (req.query.status) filter.status = req.query.status;
@@ -47,7 +44,7 @@ function OrderRouter(io) {
       .catch((err) => res.status(500).send({ message: err }));
   });
 
-  // Gestor/Admin muda o estado (confirmed -> ready -> delivered)
+  // Gestor/Admin muda o estado encomenda
   router
     .route("/:orderId")
     .put(auth, Users.autorize([scopes.Admin, scopes.Gestor]), function (req, res) {

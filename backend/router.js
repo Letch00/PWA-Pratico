@@ -23,7 +23,7 @@ function init (io) {
     api.use('/orders', OrderAPI(io));
     api.use('/routes', RouteAPI());
     api.use('/museum', MuseumAPI());
-    api.use('/products', ProductAPI());
+    api.use('/products', ProductAPI(io));
     api.use('/surveys', SurveyAPI());
     api.use('/ratings', RatingAPI());
 

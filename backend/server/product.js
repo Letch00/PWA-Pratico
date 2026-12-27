@@ -58,14 +58,30 @@ function ProductRouter() {
         })
         .catch((err) => res.status(500).send({ message: err }));
     })
-    .put(auth, manage, function (req, res) {
-      Products.update(req.params.productId, req.body)
-        .then((product) => res.status(200).send(product))
-        .catch((err) => res.status(500).send({ message: err }));
+    .put(auth, manage, async function (req, res) {
+      try {
+        const before = await Products.find(req.params.productId);
+        if (!before) {
+          return res.status(404).send({ message: "Produto não encontrado" });
+        }
+
+        const updated = await Products.update(req.params.productId, req.body);
+
+        if (before.stock <= 0 && Number(req.body.stock) > 0 && req.app.get("io")) {
+          req.app.get("io").emit("product_restocked", {
+            productId: req.params.productId,
+            message: `${before.name} voltou a estar disponível!`,
+          });
+        }
+
+        res.status(200).send(updated);
+      } catch (err) {
+        res.status(400).send({ message: err.message || err });
+      }
     })
     .delete(auth, Users.autorize([scopes.Admin]), function (req, res) {
       Products.remove(req.params.productId)
-        .then(() => res.status(204).send())
+        .then(() => res.status(200).send({ removed: true }))
         .catch((err) => res.status(500).send({ message: err }));
     });
 

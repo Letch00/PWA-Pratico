@@ -6,7 +6,7 @@ let MessageSchema = new Schema({
     author: { type: String, enum: ["visitor", "staff"], required: true },
     user: { type: Schema.Types.ObjectId, ref: "User" }, // membro da equipa que respondeu (só quando author é "staff")
     text: { type: String, required: true },
-    read: { type: Boolean, default: false }, // para saber o que ainda não foi lido
+    read: { type: Boolean, default: false },
 
 });
 

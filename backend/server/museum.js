@@ -4,7 +4,6 @@ const Museum = require("../data/museum");
 function MuseumRouter() {
   let router = express();
 
-  // público: dados do museu
   router.route("/")
     .get(function (req, res) {
       Museum.find()
