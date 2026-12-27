@@ -75,10 +75,6 @@ export default function SatisfactionPage() {
             <span className={styles.statLabel}>5 estrelas</span>
             <span className={styles.statValue}>{fiveStars}</span>
           </div>
-          <div className={styles.statCard}>
-            <span className={styles.statLabel}>3 estrelas ou menos</span>
-            <span className={styles.statValue}>{lowScores}</span>
-          </div>
         </div>
 
         {/* Respostas de satisfação */}
