@@ -3,18 +3,6 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { UsersContext } from "../../../../../contexts/UsersProvider/UsersContext.jsx";
 import "./styles.scss";
 
-<<<<<<< HEAD
-const NAV = [
-    { to: "/admin", label: "Visão geral", icon: "▦" },
-    { to: "/admin/dashboard", label: "Museu", icon: "⌂" },
-    { to: "/admin/points", label: "Pontos de interesse", icon: "◎" },
-    { to: "/admin/rooms", label: "Salas", },
-    { to: "/admin/percursos", label: "Percursos", icon: "↗" },
-    { to: "/admin/satisfacao", label: "Satisfação", icon: "♡" },
-    { to: "/admin/loja", label: "Loja e encomendas", icon: "▣" },
-    { to: "/admin/mensagens", label: "Mensagens e equipa", icon: "✉" },
-    { to: "/admin/users", label: "Utilizadores", icon: "◎" },
-=======
 // Quem pode ver cada ligação (as que não estão aqui são para todos)
 const ONLY = {
   "/admin/users": ["admin"],
@@ -37,7 +25,6 @@ const NAV = [
   { to: "/admin/loja", label: "Loja e encomendas", icon: "▣" },
   { to: "/admin/mensagens", label: "Mensagens e equipa", icon: "✉" },
   { to: "/admin/users", label: "Utilizadores", icon: "◎" },
->>>>>>> 3bc8ea6f624ed1b371e5855578b21ff83ca8677d
 ];
 
 export default function SideBar() {
@@ -62,62 +49,6 @@ export default function SideBar() {
     }
   };
 
-<<<<<<< HEAD
-            setLogin(false);
-            navigate("/");
-        } catch (error) {
-            alert(error.message);
-        }
-    };
-
-
-    return (
-        <div className="ga-layout">
-            <aside className="ga-sidebar">
-                <div className="ga-brand">
-                    <span className="ga-brand-top">MUSEU</span>
-                    <span className="ga-brand-bottom">
-                        CASA DA
-                        <br />
-                        MEMÓRIA
-                    </span>
-                </div>
-
-                <nav>
-                    {NAV.filter((item) => item.to !== "/admin/users" || role === "admin").map((item) => (
-                        <NavLink
-                            key={item.to}
-                            to={item.to}
-                            end={item.to === "/admin"}
-                            className={({ isActive }) => (isActive ? "active" : "")}
-                        >
-                            <span>{item.icon}</span>
-                            <span>{item.label}</span>
-                        </NavLink>
-                    ))}
-                </nav>
-            </aside>
-
-            <div className="ga-main">
-                <header className="ga-topbar">
-                    <strong>Casa da Memória</strong>
-
-                    <div className="ga-topbar-actions">
-                        <span>{role === "admin" ? "Administrador" : "Gestor"}</span>
-
-                        <button
-                            type="button"
-                            onClick={handleLogout}
-                            className="ga-logout"
-                        >
-                            Terminar sessão
-                        </button>
-                    </div>
-                </header>
-
-                <Outlet />
-            </div>
-=======
   return (
     <div className="ga-layout">
       <aside className="ga-sidebar">
@@ -126,7 +57,6 @@ export default function SideBar() {
           <span className="ga-brand-bottom">
             CASA DA <br /> MEMÓRIA
           </span>
->>>>>>> 3bc8ea6f624ed1b371e5855578b21ff83ca8677d
         </div>
 
         <nav>

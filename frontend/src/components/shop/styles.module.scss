@@ -192,3 +192,127 @@
     gap: 6px;
   }
 }
+
+.error {
+  padding: 12px 16px;
+  margin: 12px 0;
+  border-radius: 8px;
+  color: #8b2525;
+  background: #fdecec;
+}
+
+.addButton {
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: #0f766e;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.addButton:disabled {
+  background: #aab8b2;
+  cursor: not-allowed;
+}
+
+.cartBox,
+.ordersBox {
+  margin: 28px 0;
+  padding: 24px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0,0,0,.04);
+}
+
+.sectionHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.cartLine {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid #edf0ec;
+}
+
+.quantityControls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.quantityControls button {
+  border: 1px solid #d8e0da;
+  border-radius: 6px;
+  padding: 5px 9px;
+  background: #f7f9f6;
+  cursor: pointer;
+}
+
+.quantityControls button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.removeButton {
+  color: #a52e2e;
+}
+
+.checkoutForm {
+  display: grid;
+  gap: 12px;
+  max-width: 460px;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid #e8ece8;
+}
+
+.checkoutForm label {
+  display: grid;
+  gap: 6px;
+}
+
+.checkoutForm input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #dce3dd;
+  border-radius: 8px;
+}
+
+.cancelBtn,
+.refreshButton {
+  border: 1px solid #dce3dd;
+  border-radius: 9px;
+  padding: 11px 16px;
+  background: #f6f7f4;
+  cursor: pointer;
+}
+
+.orderCard {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid #e8ece8;
+  border-radius: 10px;
+}
+
+.orderStatus {
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #e7f1e9;
+  color: #245c3b;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .cartLine {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,76 +1,89 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Sidebar from '../sidebar';
 import Header from '../Header';
 import styles from './styles.module.scss';
 import { apiFetch } from '../../services/api/config';
 import { getSession } from '../../services/api/visit';
 
-export default function Shop() {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+const STATUS = {
+  confirmed: 'Pedido',
+  ready: 'Pronta para levantamento',
+  delivered: 'Entregue',
+};
 
-  const [score, setScore] = useState(0);
-  const [clarity, setClarity] = useState(0);
-  const [message, setMessage] = useState('');
+export default function Shop() {
+  const navigate = useNavigate();
+
+  const [products, setProducts] = useState([]);
+  const [cart, setCart] = useState(() => {
+    return JSON.parse(localStorage.getItem('shopCart') || '{}');
+  });
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const cartCount = Object.values(cart).reduce(
+    (total, quantity) => total + quantity,
+    0
+  );
 
   useEffect(() => {
-    apiFetch('/products?limit=50')
-      .then((res) => {
-        if (!res.ok) throw new Error('Erro ao carregar os produtos');
-        return res.json();
+    localStorage.setItem('shopCart', JSON.stringify(cart));
+  }, [cart]);
+
+  useEffect(() => {
+    apiFetch('/products?limit=100')
+      .then(async (res) => {
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.message || 'Erro ao carregar produtos.');
+        setProducts(result.data || []);
       })
-      .then((result) => setProducts(result.data))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  async function loadOrders() {
+    setOrdersLoading(true);
 
-    if (!score || !clarity) {
-      alert('Escolhe as duas classificações');
-      return;
+    try {
+      const session = await getSession();
+
+      const res = await apiFetch(`/orders/session/${session}`, {
+        headers: {
+          'x-visitor-token': localStorage.getItem('visitSessionToken'),
+        },
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        throw new Error(result.message || 'Erro ao carregar encomendas.');
+      }
+
+      setOrders(Array.isArray(result) ? result : result.data || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setOrdersLoading(false);
     }
+  }
 
-    // a avaliação fica ligada à sessão de visita; o servidor só aceita
-    // se essa sessão já concluiu um percurso
-    getSession()
-      .then((session) =>
-        apiFetch('/ratings', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ session, score, clarityRating: clarity, message }),
-        })
-      )
-      .then(async (res) => {
-        const result = await res.json();
-        if (!res.ok) throw new Error(result.message || 'Erro ao enviar a avaliação');
+  useEffect(() => {
+    loadOrders();
+  }, []);
 
-        setScore(0);
-        setClarity(0);
-        setMessage('');
-        alert('Avaliação enviada!');
-      })
-      .catch((err) => alert(err.message));
-  };
-
-  const renderStars = (value, setValue) => {
-    return (
-      <div className={styles.stars}>
-        {[1, 2, 3, 4, 5].map((star) => (
-          <button
-            key={star}
-            type="button"
-            className={`${styles.star} ${star <= value ? styles.filled : ''}`}
-            onClick={() => setValue(star)}
-          >
-            ★
-          </button>
-        ))}
-      </div>
-    );
-  };
+  function addToCart(product) {
+    setCart((current) => {
+      const next = { ...current };
+      next[product._id] = Math.min(
+        (next[product._id] || 0) + 1,
+        product.stock
+      );
+      return next;
+    });
+  }
 
   return (
     <div className={styles.pageLayout}>
@@ -80,12 +93,30 @@ export default function Shop() {
         <Header />
 
         <div className={styles.content}>
-          <h2 className={styles.title}>Loja do museu</h2>
-          <p className={styles.subtitle}>Recordações e avaliação da visita.</p>
+          <div className={styles.sectionHeading}>
+            <div>
+              <h2 className={styles.title}>Loja do museu</h2>
+              <p className={styles.subtitle}>
+                Recordações e produtos disponíveis no museu.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className={styles.submitBtn}
+              onClick={() => navigate('../cart')}
+            >
+              Carrinho ({cartCount})
+            </button>
+          </div>
+
+          {error && <p className={styles.error}>{error}</p>}
 
           {loading && <p>A carregar produtos...</p>}
-          {error && <p>{error}</p>}
-          {!loading && !error && products.length === 0 && <p>Sem produtos disponíveis.</p>}
+
+          {!loading && products.length === 0 && (
+            <p>Sem produtos disponíveis.</p>
+          )}
 
           <div className={styles.productsGrid}>
             {products.map((product) => (
@@ -99,48 +130,87 @@ export default function Shop() {
                     />
                   )}
                 </div>
+
                 <div className={styles.productBody}>
                   <h3 className={styles.productName}>{product.name}</h3>
                   <p>{product.category}</p>
                   <p>{product.description}</p>
-                  <p>{product.stock > 0 ? `Em stock: ${product.stock}` : 'Esgotado'}</p>
-                  <p className={styles.productPrice}>
-                    {product.price.toFixed(2).replace('.', ',')} €
+
+                  <p>
+                    {product.stock > 0
+                      ? `Em stock: ${product.stock}`
+                      : 'Esgotado'}
                   </p>
+
+                  <p className={styles.productPrice}>
+                    {Number(product.price).toFixed(2).replace('.', ',')} €
+                  </p>
+
+                  <button
+                    type="button"
+                    className={styles.addButton}
+                    disabled={
+                      product.stock < 1 ||
+                      (cart[product._id] || 0) >= product.stock
+                    }
+                    onClick={() => addToCart(product)}
+                  >
+                    Adicionar ao carrinho
+                  </button>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className={styles.ratingBox}>
-            <h3 className={styles.ratingTitle}>Avalia a tua visita</h3>
-            <p>Só podes avaliar depois de concluíres um percurso.</p>
+          <section className={styles.ordersBox}>
+            <div className={styles.sectionHeading}>
+              <h3>As minhas encomendas</h3>
 
-            <form onSubmit={handleSubmit}>
-              <div className={styles.ratingRow}>
-                <span className={styles.ratingLabel}>Classificação global</span>
-                {renderStars(score, setScore)}
-              </div>
+              <button
+                type="button"
+                className={styles.refreshButton}
+                onClick={loadOrders}
+              >
+                Atualizar
+              </button>
+            </div>
 
-              <div className={styles.ratingRow}>
-                <span className={styles.ratingLabel}>Clareza dos conteúdos</span>
-                {renderStars(clarity, setClarity)}
-              </div>
+            {ordersLoading && <p>A carregar encomendas...</p>}
 
-              <div className={styles.commentRow}>
-                <input
-                  type="text"
-                  placeholder="Comentário (opcional)"
-                  className={styles.commentInput}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                />
-                <button type="submit" className={styles.submitBtn}>
-                  Enviar avaliação
-                </button>
-              </div>
-            </form>
-          </div>
+            {!ordersLoading && !orders.length && (
+              <p>Ainda não tens encomendas.</p>
+            )}
+
+            {orders.map((order) => (
+              <article className={styles.orderCard} key={order._id}>
+                <div>
+                  <strong>
+                    Encomenda #{order._id.toUpperCase()}
+                  </strong>
+                  <span>
+                    {order.createdAt
+                      ? new Date(order.createdAt).toLocaleString('pt-PT')
+                      : ''}
+                  </span>
+                </div>
+
+                <p>
+                  {order.items
+                    .map((item) => `${item.quantity} × ${item.name}`)
+                    .join(', ')}
+                </p>
+
+                <div className={styles.sectionHeading}>
+                  <strong>
+                    {Number(order.total).toFixed(2).replace('.', ',')} €
+                  </strong>
+                  <span className={styles.orderStatus}>
+                    {STATUS[order.status] || order.status}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </section>
         </div>
       </main>
     </div>

@@ -28,12 +28,12 @@ import RouteEdit from "./components/AdminPage/components/route/edit";
 import ShopAdmin from "./components/AdminPage/components/shop";
 import ShopEdit from "./components/AdminPage/components/shop/edit";
 import UsersAdmin from "./components/AdminPage/components/users"
-<<<<<<< HEAD
-import Challenges from "./components/challenge";
-=======
 import CustomRoute from "./components/route/custom";
+import Challenges from "./components/challenge";
+import Cart from "./components/cart";
+import StockNotifications from "./components/stockNotifications";
 
->>>>>>> 3bc8ea6f624ed1b371e5855578b21ff83ca8677d
+
 function App() {
     const router = createBrowserRouter([
         {
@@ -107,7 +107,10 @@ function App() {
             path: "/challenges",
             element: <Challenges/>
         },
-
+        {
+            path: "/cart",
+            element: <Cart/>
+        },
 
         {
             path: "/pointsOfInterest",
@@ -124,6 +127,7 @@ function App() {
         <div className={styles.App}>
             <ThemeProvider>
                 <ToastContainer />
+                <StockNotifications />
                 <UsersProvider>
                     <RouterProvider router={router} />
                 </UsersProvider>

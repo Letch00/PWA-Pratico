@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Sidebar from '../sidebar';
 import Header from '../Header';
 import styles from './styles.module.scss';
 import { apiFetch } from '../../services/api/config';
+import { getSession } from '../../services/api/visit';
 
 // ---------- COMPONENTE DE ESTRELAS ----------
 function Stars({ rating }) {
@@ -17,14 +18,19 @@ function Stars({ rating }) {
   );
 }
 
-// ---------- PÁGINA ----------
 export default function SatisfactionPage() {
   const [ratings, setRatings] = useState([]);
   const [stats, setStats] = useState({ total: 0, average: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
+  // Estados do formulário de avaliação
+  const [score, setScore] = useState(0);
+  const [clarity, setClarity] = useState(0);
+  const [message, setMessage] = useState('');
+
+  const fetchRatingsData = useCallback(() => {
+    setLoading(true);
     Promise.all([
       apiFetch('/ratings?limit=100').then((res) => {
         if (!res.ok) throw new Error('Erro ao carregar as avaliações');
@@ -43,8 +49,63 @@ export default function SatisfactionPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    fetchRatingsData();
+  }, [fetchRatingsData]);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    if (!score || !clarity) {
+      alert('Escolhe as duas classificações');
+      return;
+    }
+
+    getSession()
+      .then((session) =>
+        apiFetch('/ratings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session,
+            score,
+            clarityRating: clarity,
+            message,
+          }),
+        })
+      )
+      .then(async (res) => {
+        const result = await res.json();
+
+        if (!res.ok) {
+          throw new Error(result.message || 'Erro ao enviar a avaliação');
+        }
+
+        setScore(0);
+        setClarity(0);
+        setMessage('');
+        alert('Avaliação enviada!');
+        fetchRatingsData(); // Atualiza a lista e estatísticas imediatamente
+      })
+      .catch((err) => alert(err.message));
+  };
+
+  const renderInteractiveStars = (value, setValue) => (
+    <div className={styles.stars}>
+      {[1, 2, 3, 4, 5].map((star) => (
+        <button
+          key={star}
+          type="button"
+          className={`${styles.star} ${star <= value ? styles.starFilled : styles.starEmpty}`}
+          onClick={() => setValue(star)}
+        >
+          ★
+        </button>
+      ))}
+    </div>
+  );
+
   const fiveStars = ratings.filter((r) => r.score === 5).length;
-  const lowScores = ratings.filter((r) => r.score <= 3).length;
 
   return (
     <div className={styles.museumLayout}>
@@ -55,8 +116,40 @@ export default function SatisfactionPage() {
 
         <div className={styles.pageHeader}>
           <h2 className={styles.pageTitle}>Satisfação</h2>
-          <p className={styles.pageSubtitle}>Consulte o feedback dos visitantes.</p>
+          <p className={styles.pageSubtitle}>Consulte o feedback dos visitantes e deixe a sua avaliação.</p>
         </div>
+
+        {/* Formulário de Avaliação */}
+        <section className={styles.panel}>
+          <h3 className={styles.panelTitle}>Avalia a tua visita</h3>
+          <p>Só podes avaliar depois de concluíres um percurso.</p>
+
+          <form onSubmit={handleSubmit}>
+            <div className={styles.ratingRow}>
+              <span className={styles.ratingLabel}>Classificação global</span>
+              {renderInteractiveStars(score, setScore)}
+            </div>
+
+            <div className={styles.ratingRow}>
+              <span className={styles.ratingLabel}>Clareza dos conteúdos</span>
+              {renderInteractiveStars(clarity, setClarity)}
+            </div>
+
+            <div className={styles.commentRow}>
+              <input
+                type="text"
+                placeholder="Comentário (opcional)"
+                className={styles.commentInput}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+              />
+
+              <button type="submit" className={styles.submitBtn}>
+                Enviar avaliação
+              </button>
+            </div>
+          </form>
+        </section>
 
         {loading && <p>A carregar avaliações...</p>}
         {error && <p>{error}</p>}
