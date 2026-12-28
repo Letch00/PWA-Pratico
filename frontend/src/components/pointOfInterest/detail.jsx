@@ -5,6 +5,7 @@ import Sidebar from "../sidebar";
 import Header from "../Header";
 import { apiFetch } from "../../services/api/config";
 import styles from "./details.module.scss";
+import { getSession } from "../../services/api/visit";
 
 export default function PointOfInterestDetails() {
     const { pointId } = useParams();
@@ -68,6 +69,23 @@ export default function PointOfInterestDetails() {
         loadPoint();
     }, [pointId]);
 
+    const [visitMessage, setVisitMessage] = useState("");
+
+    function markVisited() {
+        getSession()
+            .then((session) => apiFetch(`/visits/${session}/points/${pointId}`, { method: "POST" }))
+            .then(async (res) => {
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.message);
+                setVisitMessage(
+                    result.badges.length > 0
+                        ? "Ponto visitado! Já concluíste um percurso 🎉"
+                        : `Ponto visitado! (${result.visitedPoints.length} pontos visitados)`
+                );
+            })
+            .catch(() => setVisitMessage("Não foi possível marcar como visitado"));
+    }
+
     const roomName =
         typeof point?.room === "object"
             ? point.room?.name
@@ -114,6 +132,11 @@ export default function PointOfInterestDetails() {
                                     Editar ponto
                                 </Link>
                             )}
+
+                            <button type="button" onClick={markVisited} className={styles.editButton}>
+                                Marcar como visitado
+                            </button>
+                            {visitMessage && <span>{visitMessage}</span>}
                         </div>
 
                         <article className={styles.detailsCard}>

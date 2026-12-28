@@ -1,3 +1,4 @@
+
 import { useCallback, useState } from "react";
 
 export const useAuth = () => {
@@ -6,24 +7,40 @@ export const useAuth = () => {
 
     const hasLogin = useCallback(() => {
         setFeching(true);
-        fetch('/api/auth/me', {
-            headers: { 'Accept': 'application/json' }
+
+        fetch("/api/auth/me", {
+            headers: { Accept: "application/json" },
+            credentials: "include",
         })
-        .then((response) => response.json())
-        .then((response) => {
-            const isAdmin = response.auth && ["admin", "gestor", "utilizador"].includes(response.decoded);
-            setValidLogin(isAdmin);
-        })
-        .catch(() => {
-            setValidLogin(false);
-        }).finally(() => {
-            setFeching(false);
-        })
-    }, [])
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error("Não autenticado");
+                }
+                return response.json();
+            })
+            .then((response) => {
+                const role =
+                    typeof response.decoded === "string"
+                        ? response.decoded.toLowerCase()
+                        : response.user?.role?.scope?.toLowerCase();
+
+                const allowed =
+                    response.auth &&
+                    ["admin", "gestor"].includes(role);
+
+                setValidLogin(!!allowed);
+            })
+            .catch(() => {
+                setValidLogin(false);
+            })
+            .finally(() => {
+                setFeching(false);
+            });
+    }, []);
 
     return {
         isValidLogin,
         hasLogin,
         isFetching
-    }
-}
+    };
+};

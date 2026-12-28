@@ -20,6 +20,10 @@ export default function RouteDetail() {
       .catch((err) => setError(err.message));
   }, [routeId]);
 
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(
+    `${window.location.origin}/routes/${routeId}`
+  )}`;
+
   return (
     <div className={styles.pageLayout}>
       <Sidebar />
@@ -42,6 +46,16 @@ export default function RouteDetail() {
               <p className={styles.cardInfo}>
                 {route.points.length} pontos · {route.estimatedMinutes} min
               </p>
+
+              <div style={{ margin: '16px 0' }}>
+                <h3 className={styles.cardTitle}>Código QR do percurso</h3>
+                <img src={qrUrl} alt="Código QR do percurso" width="150" height="150" />
+                <p>
+                  <a href={qrUrl} target="_blank" rel="noreferrer" className={styles.cardLink}>
+                    Abrir o QR para guardar
+                  </a>
+                </p>
+              </div>
 
               <div className={styles.cardsGrid}>
                 {route.points.map((point, index) => (

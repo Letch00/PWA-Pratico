@@ -19,13 +19,14 @@ const users = [
   { username: "pendente", email: "pendente@gmail.com", phoneNumber: "910000003", password: "1234", role: { name: "Utilizador", scope: "utilizador" }, status: "pending" },
 ];
 
+// avaliações de exemplo: nota global, clareza dos conteúdos e comentário (opcional)
 const ratings = [
-  { username: "Maria", score: 5, message: "Visita muito interessante!", createdAt: daysAgo(1) },
-  { username: "João", score: 4, message: "Boa organização das salas.", createdAt: daysAgo(2) },
-  { username: "Inês", score: 5, message: "Conteúdos claros e úteis.", createdAt: daysAgo(3) },
-  { username: "Rui", score: 3, message: "Gostei, mas faltam mais legendas.", createdAt: daysAgo(4) },
-  { username: "Ana", score: 5, message: "A sala das tradições é a melhor.", createdAt: daysAgo(6) },
-  { username: "Pedro", score: 4, message: "Voltarei com a família.", createdAt: daysAgo(8) },
+  { score: 5, clarityRating: 5, message: "Visita muito interessante!", createdAt: daysAgo(1) },
+  { score: 4, clarityRating: 4, message: "Boa organização das salas.", createdAt: daysAgo(2) },
+  { score: 5, clarityRating: 4, message: "Conteúdos claros e úteis.", createdAt: daysAgo(3) },
+  { score: 3, clarityRating: 3, message: "Gostei, mas faltam mais legendas.", createdAt: daysAgo(4) },
+  { score: 5, clarityRating: 5, message: "A sala das tradições é a melhor.", createdAt: daysAgo(6) },
+  { score: 4, clarityRating: 5, message: "", createdAt: daysAgo(8) },
 ];
 
 const products = [
@@ -45,12 +46,19 @@ async function run() {
     if (!exists) await Users.create(user);
   }
 
+  // apaga os dados de exemplo anteriores
   await Rating.deleteMany({});
   await Product.deleteMany({});
   await Museum.deleteMany({});
   await Order.deleteMany({});
 
-  await Rating.insertMany(ratings);
+  // cada avaliação precisa de uma sessão de visita que já concluiu um percurso
+  // (uma sessão com pelo menos uma medalha em "badges")
+  for (let i = 0; i < ratings.length; i++) {
+    const visit = await Session.create({ token: `seed-rating-${i}`, badges: [{}] });
+    await Rating.create({ ...ratings[i], session: visit._id });
+  }
+
   const savedProducts = await Product.insertMany(products);
 
   await Museum.create({

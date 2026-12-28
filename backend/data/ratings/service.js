@@ -4,6 +4,7 @@ function RatingService(RatingModel) {
         findAll,
         find,
         average,
+        findBySession,
     };
 
     function create(rating) {
@@ -75,6 +76,15 @@ function RatingService(RatingModel) {
             });
         });
     }
+
+    function findBySession(session) {
+    return new Promise(function (resolve, reject) {
+        RatingModel.findOne({ session }, function (err, rating) {
+            if (err) return reject(err);
+            resolve(rating);
+        });
+    });
+}
 
     return service;
 }
