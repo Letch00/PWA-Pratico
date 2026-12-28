@@ -28,6 +28,7 @@ import RouteEdit from "./components/AdminPage/components/route/edit";
 import ShopAdmin from "./components/AdminPage/components/shop";
 import ShopEdit from "./components/AdminPage/components/shop/edit";
 import UsersAdmin from "./components/AdminPage/components/users"
+import CustomRoute from "./components/route/custom";
 
 function App() {
     const router = createBrowserRouter([
@@ -64,6 +65,10 @@ function App() {
         {
             path: "/routes",
             element: <Route />,
+        },
+        {
+            path: "/routes/new",
+            element: <CustomRoute />,
         },
         {
             path: "/routes/:routeId",

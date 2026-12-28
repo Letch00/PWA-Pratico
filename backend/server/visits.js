@@ -13,6 +13,15 @@ function VisitsRouter() {
       .then((result) => res.status(201).send(result))
       .catch((err) => res.status(500).send({ message: err }));
   });
+  
+  router.route("/:sessionId/points/:pointId").post(function (req, res) {
+  Sessions.markVisited(req.params.sessionId, req.params.pointId)
+    .then((session) => res.status(200).send(session))
+    .catch((err) => {
+      const notFound = err === "Session not found" || err === "Point not found";
+      res.status(notFound ? 404 : 500).send({ message: err });
+    });
+});
 
   router.route("/:sessionId").get(function (req, res) {
     Sessions.find(req.params.sessionId)

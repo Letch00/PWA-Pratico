@@ -20,7 +20,8 @@ function AuthRouter() {
       })
       .catch((err) => {
         console.log(err);
-        res.status(500).send(err);
+        res.cookie("token", "", { httpOnly: true, maxAge: 0 });
+        res.status(401).send(err);
       });
   });
 

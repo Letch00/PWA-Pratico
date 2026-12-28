@@ -4,6 +4,7 @@ const cookieParser = require("cookie-parser");
 const Ratings = require("../data/ratings");
 const VerifyToken = require("../middleware/token");
 const pagination = require("../middleware/pagination");
+const Sessions = require("../data/visitorSession");
 
 function RatingRouter() {
   let router = express();
@@ -26,12 +27,26 @@ function RatingRouter() {
     })
     // criar avaliação (público — qualquer visitante pode avaliar)
     .post(function (req, res) {
-      Ratings.create(req.body)
-        .then((result) => res.status(201).send(result))
-        .catch((err) => {
-          console.error(err);
-          res.status(500).send({ message: err });
-        });
+      const { session, score, clarityRating, message } = req.body;
+
+      if (!session) return res.status(400).send({ message: "Falta a sessão de visita" });
+
+      Sessions.find(session)
+        .then((visit) => {
+          if (!visit) return res.status(404).send({ message: "Sessão não encontrada" });
+
+          if (visit.badges.length === 0) {
+            return res.status(403).send({ message: "Só podes avaliar depois de concluíres um percurso" });
+          }
+
+          return Ratings.findBySession(session).then((existing) => {
+            if (existing) return res.status(409).send({ message: "Esta visita já foi avaliada" });
+
+            return Ratings.create({ session, score, clarityRating, message })
+              .then((result) => res.status(201).send(result));
+          });
+        })
+        .catch((err) => res.status(500).send({ message: err }));
     });
 
   // média das avaliações (tem de vir ANTES de /:ratingId)

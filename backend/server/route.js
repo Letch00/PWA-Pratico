@@ -6,6 +6,8 @@ const Users = require("../data/users");
 const VerifyToken = require("../middleware/token");
 const pagination = require("../middleware/pagination");
 const scopes = require("../data/users/scopes");
+const Points = require("../data/pointOfInterest");
+const Sessions = require("../data/visitorSession");
 
 function RouteRouter() {
   let router = express();
@@ -31,6 +33,34 @@ function RouteRouter() {
       })
       .catch((err) => res.status(500).send({ message: err }));
   });
+
+
+
+  router.route("/custom").post(function (req, res) {
+    const { session, name, points } = req.body;
+
+    if (!session || !name || !Array.isArray(points) || points.length === 0) {
+      return res.status(400).send({ message: "Indica o nome e escolhe pelo menos um ponto" });
+    }
+
+    Sessions.find(session)
+      .then((visit) => {
+        if (!visit) return res.status(404).send({ message: "Sessão não encontrada" });
+
+        return Promise.all(points.map((id) => Points.find(id))).then((found) => {
+          if (found.some((point) => !point || !point.published)) {
+            return res.status(400).send({ message: "Há pontos inválidos ou não publicados" });
+          }
+
+          return Routes.create({
+            name, description: "Percurso personalizado",
+            points, published: true, custom: true, session,
+          }).then((result) => res.status(201).send(result));
+        });
+      })
+      .catch((err) => res.status(500).send({ message: err }));
+  });
+
 
   router
     .route("/")

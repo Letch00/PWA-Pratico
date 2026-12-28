@@ -52,6 +52,8 @@ export default function Percursos() {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
+          
+          <Link to="/routes/new" className={styles.cardLink}>+ Criar o meu percurso</Link>
 
           {loading && <p>A carregar percursos...</p>}
           {error && <p>{error}</p>}

@@ -3,14 +3,15 @@ import Sidebar from '../sidebar';
 import Header from '../Header';
 import styles from './styles.module.scss';
 import { apiFetch } from '../../services/api/config';
+import { getSession } from '../../services/api/visit';
 
 export default function Shop() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const [username, setUsername] = useState('');
   const [score, setScore] = useState(0);
+  const [clarity, setClarity] = useState(0);
   const [message, setMessage] = useState('');
 
   useEffect(() => {
@@ -27,20 +28,27 @@ export default function Shop() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!score) {
-      alert('Escolhe uma classificação');
+    if (!score || !clarity) {
+      alert('Escolhe as duas classificações');
       return;
     }
 
-    apiFetch('/ratings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, score, message }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error('Erro ao enviar a avaliação');
-        setUsername('');
+    // a avaliação fica ligada à sessão de visita; o servidor só aceita
+    // se essa sessão já concluiu um percurso
+    getSession()
+      .then((session) =>
+        apiFetch('/ratings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session, score, clarityRating: clarity, message }),
+        })
+      )
+      .then(async (res) => {
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.message || 'Erro ao enviar a avaliação');
+
         setScore(0);
+        setClarity(0);
         setMessage('');
         alert('Avaliação enviada!');
       })
@@ -106,29 +114,26 @@ export default function Shop() {
 
           <div className={styles.ratingBox}>
             <h3 className={styles.ratingTitle}>Avalia a tua visita</h3>
+            <p>Só podes avaliar depois de concluíres um percurso.</p>
 
             <form onSubmit={handleSubmit}>
               <div className={styles.ratingRow}>
-                <span className={styles.ratingLabel}>Classificação</span>
+                <span className={styles.ratingLabel}>Classificação global</span>
                 {renderStars(score, setScore)}
+              </div>
+
+              <div className={styles.ratingRow}>
+                <span className={styles.ratingLabel}>Clareza dos conteúdos</span>
+                {renderStars(clarity, setClarity)}
               </div>
 
               <div className={styles.commentRow}>
                 <input
                   type="text"
-                  placeholder="O teu nome"
-                  className={styles.commentInput}
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  required
-                />
-                <input
-                  type="text"
-                  placeholder="Comentário"
+                  placeholder="Comentário (opcional)"
                   className={styles.commentInput}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  required
                 />
                 <button type="submit" className={styles.submitBtn}>
                   Enviar avaliação
