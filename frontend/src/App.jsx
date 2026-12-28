@@ -1,7 +1,7 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import styles from "./App.module.scss";
 import HomePage from "./components/HomePage";
-import ManagePage from "./components/AdminPage/components/Manage/managePage";
+import ManagePage from "./components/AdminPage/components/Manage/dashBoard";
 import ProtectedRoute from "./components/ProtectRoute";
 import Route from "./components/route";
 import Shop from "./components/shop";
@@ -28,7 +28,7 @@ import RouteEdit from "./components/AdminPage/components/route/edit";
 import ShopAdmin from "./components/AdminPage/components/shop";
 import ShopEdit from "./components/AdminPage/components/shop/edit";
 import UsersAdmin from "./components/AdminPage/components/users"
-
+import Challenges from "./components/challenge";
 function App() {
     const router = createBrowserRouter([
         {
@@ -94,7 +94,10 @@ function App() {
             path: "/profile",
             element: <Profile />
         },
-
+        {
+            path: "/challenges",
+            element: <Challenges/>
+        },
 
 
         {

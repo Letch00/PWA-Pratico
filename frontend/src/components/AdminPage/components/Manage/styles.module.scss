@@ -1,29 +1,326 @@
-.ga-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem;
-  align-items: stretch; /* Faz os 3 cartões terem exatamente a mesma altura */
-
-  @media (max-width: 1024px) {
-    grid-template-columns: 1fr;
+:global {
+  * {
+    box-sizing: border-box;
   }
-}
 
-.ga-card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
+  body {
+    margin: 0;
+    background-color: #f6f4ef;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #1c2420;
+  }
 
-.ga-list {
-  flex: 1; /* Ocupa o espaço restante de forma uniforme nos 3 cartões */
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
+  .db-layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+  }
 
-.ga-row {
-  cursor: default; /* Remove o cursor de "mãozinha" */
-  display: flex;
-  flex-direction: column;
+  /* =========================================
+     BARRA LATERAL (SIDEBAR VERDE ESCURO)
+     ========================================= */
+  .db-sidebar {
+    width: 270px;
+    background-color: #17271f; // Verde escuro da imagem
+    color: #e8edea;
+    padding: 2.25rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+
+    @media (max-width: 850px) {
+      display: none;
+    }
+  }
+
+  .db-brand {
+    display: flex;
+    flex-direction: column;
+    padding: 0 0.75rem;
+    margin-bottom: 2.5rem;
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+
+    strong {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    span {
+      font-size: 1.25rem;
+      font-weight: 400;
+      color: #cbd5cf;
+    }
+  }
+
+  .db-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .db-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #b4c2ba;
+    font-size: 1.05rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+
+    &.is-active {
+      background-color: #2f5741; // Destaque verde ativo da imagem ("Museu")
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .db-nav-icon {
+      font-size: 1.15rem;
+      width: 22px;
+      text-align: center;
+      opacity: 0.85;
+    }
+  }
+
+  /* =========================================
+     ÁREA PRINCIPAL E TOPBAR
+     ========================================= */
+  .db-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: #f6f4ef;
+    min-width: 0;
+  }
+
+  .db-topbar {
+    height: 76px;
+    padding: 0 3rem;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #e8e5de;
+    background-color: #f6f4ef;
+
+    .db-topbar-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1c2420;
+    }
+  }
+
+  /* =========================================
+     CONTEÚDO DO DASHBOARD (ELEMENTOS MAIORES)
+     ========================================= */
+  .db-page {
+    padding: 2.5rem 3rem 3.5rem;
+    max-width: 1550px;
+    width: 100%;
+
+    @media (max-width: 768px) {
+      padding: 1.75rem 1.5rem;
+    }
+
+    .db-eyebrow {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6b726e;
+      margin: 0 0 0.5rem 0;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin: 0 0 0.45rem 0;
+      color: #161d1a;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    > .db-muted {
+      font-size: 1.08rem;
+      color: #7c827e;
+      margin: 0 0 2.25rem 0;
+    }
+  }
+
+  /* Grelha dos 4 cartões superiores */
+  .db-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.6rem;
+    margin-bottom: 2.25rem;
+
+    @media (max-width: 1200px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .db-box {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 2rem 2.15rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.025);
+    border: 1px solid rgba(0, 0, 0, 0.03);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    .db-muted {
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: #828884;
+    }
+
+    strong {
+      font-size: 2.65rem;
+      font-weight: 700;
+      color: #161d1a;
+      margin: 0.7rem 0 0.5rem 0;
+      line-height: 1.1;
+    }
+
+    small {
+      font-size: 0.92rem;
+      color: #65766c;
+      font-weight: 500;
+    }
+  }
+
+  /* Painéis inferiores (Gráfico + Atividade) */
+  .db-panels {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    gap: 1.85rem;
+
+    @media (max-width: 1024px) {
+      grid-template-columns: 1fr;
+    }
+
+    .db-box {
+      padding: 2.15rem 2.35rem;
+      justify-content: flex-start;
+
+      h2 {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: #1c2420;
+        margin: 0 0 1.85rem 0;
+      }
+    }
+  }
+
+  /* Gráfico de barras "Visitas por dia" */
+  .db-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.1rem;
+    height: 280px;
+    padding-top: 1rem;
+  }
+
+  .db-col {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+
+    .db-track {
+      width: 100%;
+      max-width: 38px;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .db-bar {
+      width: 100%;
+      background-color: #dce7dd;
+      border-radius: 8px 8px 4px 4px;
+      transition: height 0.3s ease, background-color 0.2s ease;
+
+      &:hover {
+        background-color: #c2d6c4;
+      }
+    }
+
+    &.is-today .db-bar {
+      background-color: #a97f36;
+    }
+  }
+
+  /* Lista de "Atividade recente" */
+  .db-panels ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.35rem 0;
+      border-bottom: 1px solid #f0eee9;
+      gap: 1rem;
+
+      &:first-child {
+        padding-top: 0.4rem;
+      }
+
+      &:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      strong {
+        font-size: 1.08rem;
+        font-weight: 600;
+        color: #1f2622;
+        margin: 0;
+      }
+
+      .db-activity-meta {
+        display: flex;
+        align-items: center;
+        gap: 1.35rem;
+        font-size: 0.96rem;
+        white-space: nowrap;
+
+        .db-muted {
+          color: #939894;
+        }
+
+        .db-who {
+          color: #6b726e;
+          font-weight: 500;
+          min-width: 105px;
+          text-align: right;
+        }
+      }
+    }
+  }
 }

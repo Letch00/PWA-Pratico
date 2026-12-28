@@ -1,0 +1,418 @@
+{
+  "museums": [
+    {
+      "_id": {
+        "$oid": "6b2c10c343121f83a0b80bfa"
+      },
+      "name": "Casa da Memóriaaaa",
+      "description": "Um espaço dedicado à preservação da história, cultura e identidade local através de exposições interativas e percursos temáticos.",
+      "hourAvailable": "Terça a Domingo: 10h00 - 18h00 (Encerrado à Segunda-feira)",
+      "image": "image",
+      "contacts": {
+        "email": "geral@casadamemoria.pt",
+        "phone": 253421200
+      }
+    }
+  ],
+  "visitorsessions": [
+    {
+      "_id": {
+        "$oid": "6b15492b4f498f192d5d2245"
+      },
+      "token": "557bf1132e42888588448fc5be3fc6ef6cea6aa352fb592a",
+      "visitedPoints": [],
+      "badges": [],
+      "__v": 0
+    }
+  ],
+  "tickets": [],
+  "ratings": [
+    {
+      "_id": {
+        "$oid": "6b2c1fea78e71b1826990ae2"
+      },
+      "username": "aaa",
+      "score": 4,
+      "message": "xxx",
+      "createdAt": {
+        "$date": "2026-12-23T19:24:26.958Z"
+      },
+      "__v": 0
+    }
+  ],
+  "orders": [],
+  "rooms": [
+    {
+      "_id": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0001"
+      },
+      "name": "Raízes e Tradições",
+      "description": "Sala dedicada aos ofícios antigos, às festas e às tradições que moldaram a comunidade.",
+      "available": true,
+      "__v": 0
+    },
+    {
+      "_id": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0002"
+      },
+      "name": "Fragmentos do Passado",
+      "description": "Objetos, documentos e memórias do quotidiano que ajudam a reconstruir a história da cidade.",
+      "available": true,
+      "__v": 0
+    },
+    {
+      "_id": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0003"
+      },
+      "name": "Arte e Identidade",
+      "description": "Obras e expressões artísticas que contam quem somos e como nos vemos ao longo do tempo.",
+      "available": true,
+      "__v": 0
+    }
+  ],
+  "products": [],
+  "pointofinterests": [
+    {
+      "_id": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0102"
+      },
+      "title": "mangosxxxxxx",
+      "description": "mangos mangos mangos",
+      "category": "Ofícioxx",
+      "image": "https://picsuhttps://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRf5IFtL4fOCu9bOuW9VKTs_9YaBQKojNwsVBEa7aufIA&s=10m.photos/id/1016/800/600",
+      "room": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0003"
+      },
+      "published": true,
+      "videos": [],
+      "gallery": [],
+      "documents": [],
+      "__v": 0,
+      "layout": "image-featured",
+      "visible": {
+        "description": true,
+        "gallery": true,
+        "video": false,
+        "documents": true
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0101"
+      },
+      "title": "A oficina do sapateiro",
+      "description": "Ferramentas, formas e moldes de uma oficina tradicional, onde cada par de sapatos era feito à mão.",
+      "category": "Ofícios",
+      "image": "https://picsum.photos/id/1015/800/600",
+      "room": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0001"
+      },
+      "published": true,
+      "videos": [],
+      "gallery": [],
+      "documents": [],
+      "__v": 0
+    },
+    {
+      "_id": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0103"
+      },
+      "title": "As festas populares",
+      "description": "Trajes, estandartes e fotografias das festas que, ano após ano, juntam a comunidade na rua.",
+      "category": "Tradições",
+      "image": "https://picsum.photos/id/1018/800/600",
+      "room": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0002"
+      },
+      "published": true,
+      "videos": [],
+      "gallery": [],
+      "documents": [],
+      "__v": 0,
+      "layout": "image-featured",
+      "visible": {
+        "description": true,
+        "gallery": true,
+        "video": false,
+        "documents": true
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0104"
+      },
+      "title": "Cartas e fotografias antigas",
+      "description": "Correspondência e retratos de família que guardam a voz de quem viveu na cidade há um século.",
+      "category": "Documentos",
+      "image": "https://picsum.photos/id/1020/800/600",
+      "room": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0002"
+      },
+      "published": true,
+      "videos": [],
+      "gallery": [],
+      "documents": [],
+      "__v": 0
+    },
+    {
+      "_id": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0105"
+      },
+      "title": "A cozinha de outros tempos",
+      "description": "Panelas de ferro, fogão a lenha e utensílios que contam como se cozinhava e se vivia em casa.",
+      "category": "Quotidiano",
+      "image": "https://picsum.photos/id/1025/800/600",
+      "room": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0002"
+      },
+      "published": true,
+      "videos": [],
+      "gallery": [],
+      "documents": [],
+      "__v": 0
+    },
+    {
+      "_id": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0106"
+      },
+      "title": "O rádio da família",
+      "description": "Um rádio dos anos 40, ponto de encontro das noites em casa e janela para o mundo.",
+      "category": "Quotidiano",
+      "image": "https://picsum.photos/id/1035/800/600",
+      "room": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0002"
+      },
+      "published": true,
+      "videos": [],
+      "gallery": [],
+      "documents": [],
+      "__v": 0
+    },
+    {
+      "_id": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0107"
+      },
+      "title": "Retratos da comunidade",
+      "description": "Uma série de retratos de moradores que mostra os rostos e as histórias de diferentes gerações.",
+      "category": "Arte",
+      "image": "https://picsum.photos/id/1005/800/600",
+      "room": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0003"
+      },
+      "published": true,
+      "videos": [],
+      "gallery": [],
+      "documents": [],
+      "__v": 0
+    },
+    {
+      "_id": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0108"
+      },
+      "title": "Azulejos e padrões",
+      "description": "Painéis de azulejo e padrões decorativos que marcam a identidade visual da cidade.",
+      "category": "Arte",
+      "image": "https://picsum.photos/id/1043/800/600",
+      "room": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0003"
+      },
+      "published": true,
+      "videos": [],
+      "gallery": [],
+      "documents": [],
+      "__v": 0
+    },
+    {
+      "_id": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0109"
+      },
+      "title": "Vozes da cidade",
+      "description": "Gravações de testemunhos de moradores sobre o que significa pertencer a este lugar.",
+      "category": "Identidade",
+      "image": "https://picsum.photos/id/1062/800/600",
+      "room": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0003"
+      },
+      "published": true,
+      "videos": [],
+      "gallery": [],
+      "documents": [],
+      "__v": 0
+    },
+    {
+      "_id": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0110"
+      },
+      "title": "kazzio",
+      "description": "Mural em fase de restauro, ainda por publicar.",
+      "category": "Arte",
+      "image": "https://picsum.phohttps://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRel84r4_QNx3Z9sdgMlN95Nx9-nUWGcw_nfBa9RhCzOA&s=10tos/id/1074/800/600",
+      "room": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0003"
+      },
+      "published": false,
+      "videos": [],
+      "gallery": [],
+      "documents": [],
+      "__v": 0,
+      "layout": "image-featured",
+      "visible": {
+        "description": true,
+        "gallery": true,
+        "video": false,
+        "documents": true
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b2aab79a7bbdf69b98f816c"
+      },
+      "title": "Testar",
+      "description": "pixa",
+      "category": "aasdad",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/4/49/Mango_-_single.jpg?utm_source=pt.wikipedia.org&utm_campaign=index&utm_content=original",
+      "room": {
+        "$oid": "665f1a2b3c4d5e6f7a8b0001"
+      },
+      "published": true,
+      "documents": [
+        {
+          "name": "merda",
+          "url": "",
+          "_id": {
+            "$oid": "6b2aab79a7bbdf69b98f816d"
+          }
+        }
+      ],
+      "videos": [],
+      "gallery": [
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNFECX1h78N-HXhzmyTep7yWIV-UASYpxo4p22uo9VAu2OUgRN5BRMMWpw&s=10",
+        "https://upload.wikimedia.org/wikipedia/commons/5/50/23.05.2025_-_Chegada_do_Presidente_da_Rep%C3%BAblica_de_Angola%2C_Jo%C3%A3o_Louren%C3%A7o_e_da_senhora_Ana_Dias_Louren%C3%A7o_%2854539887154%29_%28cropped%29.jpg?utm_source=pt.wikipedia.org&utm_campaign=index&utm_content=original"
+      ],
+      "layout": "image-featured",
+      "visible": {
+        "description": true,
+        "gallery": true,
+        "video": false,
+        "documents": true
+      },
+      "__v": 0
+    }
+  ],
+  "members": [],
+  "users": [
+    {
+      "_id": {
+        "$oid": "6b27b4674c0b92a89b61f849"
+      },
+      "username": "admin",
+      "email": "admin@gmail.com",
+      "phoneNumber": "910000000",
+      "password": "$2b$10$tQ/FrGhybQzmHUXCuUuYPurS1nzSDah.GGYxUm49Rj6NfOd9BkKF.",
+      "role": {
+        "name": "Administrador",
+        "scope": "admin",
+        "_id": {
+          "$oid": "6b2b0e27bc1501bc265ba238"
+        }
+      },
+      "status": "active",
+      "__v": 0
+    },
+    {
+      "_id": {
+        "$oid": "6b27b734391c21b81494ef21"
+      },
+      "username": "jorge",
+      "email": "jorge@gmail.com",
+      "phoneNumber": "910000001",
+      "password": "$2b$10$sVqphZkcdg94jN7RQtuDCeJLfQNDB9S8oHvtWKOiVBQpMFo6Tjkdq",
+      "role": {
+        "name": "Utilizador",
+        "scope": "utilizador",
+        "_id": {
+          "$oid": "6b2b0e43bc1501bc265ba241"
+        }
+      },
+      "status": "active",
+      "__v": 0
+    },
+    {
+      "_id": {
+        "$oid": "6b2958f59f92f0c5fffc49c2"
+      },
+      "username": "admin2",
+      "email": "admin2@gmail.com",
+      "phoneNumber": "930192039",
+      "password": "$2b$10$CDkJxn/v9XWclX7vtWmoPOPXZXx6pLSnVgH8sI8GSaiG107WtlT8q",
+      "role": {
+        "name": "Gestor",
+        "scope": "gestor",
+        "_id": {
+          "$oid": "6b2c04cf0955172e1912fbff"
+        }
+      },
+      "status": "active",
+      "__v": 0
+    }
+  ],
+  "routes": [
+    {
+      "_id": {
+        "$oid": "6b27bfb424703dee5401629c"
+      },
+      "name": "Raízes e Tradições",
+      "description": "Um percurso pelas origens da comunidade, dos ofícios antigos às tradições que ainda hoje se mantêm vivas.",
+      "estimatedMinutes": 45,
+      "points": [],
+      "published": true,
+      "custom": false,
+      "__v": 0
+    },
+    {
+      "_id": {
+        "$oid": "6b27c0a524703dee540162b4"
+      },
+      "name": "Fragmentos do Passado",
+      "description": "Objetos, documentos e memórias do quotidiano que ajudam a reconstruir a história da cidade.",
+      "estimatedMinutes": 60,
+      "points": [
+        {
+          "$oid": "665f1a2b3c4d5e6f7a8b0104"
+        },
+        {
+          "$oid": "665f1a2b3c4d5e6f7a8b0105"
+        },
+        {
+          "$oid": "665f1a2b3c4d5e6f7a8b0106"
+        }
+      ],
+      "published": true,
+      "custom": false,
+      "__v": 0
+    },
+    {
+      "_id": {
+        "$oid": "6b27c0b024703dee540162b6"
+      },
+      "name": "Arte e Identidade",
+      "description": "Obras e expressões artísticas que contam quem somos e como nos vemos ao longo do tempo.",
+      "estimatedMinutes": 50,
+      "points": [
+        {
+          "$oid": "665f1a2b3c4d5e6f7a8b0107"
+        },
+        {
+          "$oid": "665f1a2b3c4d5e6f7a8b0108"
+        },
+        {
+          "$oid": "665f1a2b3c4d5e6f7a8b0109"
+        }
+      ],
+      "published": true,
+      "custom": false,
+      "__v": 0
+    }
+  ],
+  "surveys": []
+}

@@ -1,0 +1,3 @@
+Existe ratings e mensagens no backend como coisas fdiferentes
+
+Fazer os testes 

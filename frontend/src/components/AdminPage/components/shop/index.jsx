@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api";
+import styles from "./styles.module.scss";
 
 const STATUS = {
   confirmed: "Confirmada",
@@ -46,40 +47,40 @@ export default function ShopAdmin() {
       {loading && <p className="ga-muted">A carregar...</p>}
       {error && <p className="ga-msg ga-error">{error}</p>}
 
-      <div className="ga-card" style={{ marginBottom: 24 }}>
+      <div className={`ga-card ${styles.cardSpaced}`}>
         <h2>Produtos ({products.length})</h2>
 
-        <p style={{ margin: "14px 0" }}>
-          <Link to="/admin/loja/novo" className="ga-primary" style={{ textDecoration: "none", display: "inline-block" }}>
+        <p className={styles.actionRow}>
+          <Link to="/admin/loja/novo" className={`ga-primary ${styles.btnLink}`}>
             Novo produto
           </Link>
         </p>
 
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+        <table className={styles.table}>
           <thead>
-            <tr style={{ background: "#f1efe8", textAlign: "left" }}>
-              <th style={{ padding: 12 }}>Nome</th>
-              <th style={{ padding: 12 }}>Categoria</th>
-              <th style={{ padding: 12 }}>Preço</th>
-              <th style={{ padding: 12 }}>Stock</th>
-              <th style={{ padding: 12 }}>Estado</th>
-              <th style={{ padding: 12 }}>Ações</th>
+            <tr>
+              <th>Nome</th>
+              <th>Categoria</th>
+              <th>Preço</th>
+              <th>Stock</th>
+              <th>Estado</th>
+              <th>Ações</th>
             </tr>
           </thead>
           <tbody>
             {products.map((product) => (
-              <tr key={product._id} style={{ borderBottom: "1px solid #e6e2d8" }}>
-                <td style={{ padding: 12, fontWeight: 600 }}>{product.name}</td>
-                <td style={{ padding: 12 }}>{product.category}</td>
-                <td style={{ padding: 12 }}>{product.price.toFixed(2).replace(".", ",")} €</td>
-                <td style={{ padding: 12 }}>{product.stock}</td>
-                <td style={{ padding: 12 }}>
-                  <span style={{ padding: "4px 10px", borderRadius: 999, fontSize: 11, fontWeight: 600, background: product.published ? "#dcebdc" : "#f5e7c8", color: product.published ? "#1f4d3a" : "#8a6d1f" }}>
+              <tr key={product._id}>
+                <td className={styles.bold}>{product.name}</td>
+                <td>{product.category}</td>
+                <td>{product.price.toFixed(2).replace(".", ",")} €</td>
+                <td>{product.stock}</td>
+                <td>
+                  <span className={`${styles.badge} ${product.published ? styles.published : styles.draft}`}>
                     {product.published ? "Publicado" : "Rascunho"}
                   </span>
                 </td>
-                <td style={{ padding: 12 }}>
-                  <Link to={`/admin/loja/${product._id}`} style={{ color: "#1f4d3a", fontWeight: 600, textDecoration: "none" }}>
+                <td>
+                  <Link to={`/admin/loja/${product._id}`} className={styles.editLink}>
                     Editar
                   </Link>
                 </td>
@@ -87,7 +88,7 @@ export default function ShopAdmin() {
             ))}
             {!loading && products.length === 0 && (
               <tr>
-                <td colSpan="6" style={{ padding: 20, textAlign: "center", color: "#7a857f" }}>
+                <td colSpan="6" className={styles.empty}>
                   Não existem produtos.
                 </td>
               </tr>
@@ -99,34 +100,34 @@ export default function ShopAdmin() {
       <div className="ga-card">
         <h2>Encomendas ({orders.length})</h2>
 
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, marginTop: 14 }}>
+        <table className={`${styles.table} ${styles.tableTop}`}>
           <thead>
-            <tr style={{ background: "#f1efe8", textAlign: "left" }}>
-              <th style={{ padding: 12 }}>Cliente</th>
-              <th style={{ padding: 12 }}>Artigos</th>
-              <th style={{ padding: 12 }}>Total</th>
-              <th style={{ padding: 12 }}>Pago</th>
-              <th style={{ padding: 12 }}>Estado</th>
+            <tr>
+              <th>Cliente</th>
+              <th>Artigos</th>
+              <th>Total</th>
+              <th>Pago</th>
+              <th>Estado</th>
             </tr>
           </thead>
           <tbody>
             {orders.map((order) => (
-              <tr key={order._id} style={{ borderBottom: "1px solid #e6e2d8" }}>
-                <td style={{ padding: 12 }}>
+              <tr key={order._id}>
+                <td>
                   <strong>{order.customerName}</strong>
                   <br />
-                  <small style={{ color: "#7a857f" }}>{order.customerEmail}</small>
+                  <small className={styles.mutedSmall}>{order.customerEmail}</small>
                 </td>
-                <td style={{ padding: 12 }}>
+                <td>
                   {order.items.map((item) => `${item.quantity}x ${item.name}`).join(", ")}
                 </td>
-                <td style={{ padding: 12 }}>{order.total.toFixed(2).replace(".", ",")} €</td>
-                <td style={{ padding: 12 }}>{order.paid ? "Sim" : "Não"}</td>
-                <td style={{ padding: 12 }}>
+                <td>{order.total.toFixed(2).replace(".", ",")} €</td>
+                <td>{order.paid ? "Sim" : "Não"}</td>
+                <td>
                   <select
+                    className={styles.select}
                     value={order.status}
                     onChange={(e) => changeStatus(order._id, e.target.value)}
-                    style={{ padding: "6px 8px", borderRadius: 8, border: "1px solid #e6e2d8", background: "#f1efe8" }}
                   >
                     {Object.entries(STATUS).map(([value, text]) => (
                       <option key={value} value={value}>{text}</option>
@@ -137,7 +138,7 @@ export default function ShopAdmin() {
             ))}
             {!loading && orders.length === 0 && (
               <tr>
-                <td colSpan="5" style={{ padding: 20, textAlign: "center", color: "#7a857f" }}>
+                <td colSpan="5" className={styles.empty}>
                   Ainda não há encomendas.
                 </td>
               </tr>

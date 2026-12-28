@@ -1,0 +1,80 @@
+.cardSpaced {
+  margin-bottom: 24px;
+}
+
+.actionRow {
+  margin: 14px 0;
+}
+
+.btnLink {
+  text-decoration: none;
+  display: inline-block;
+}
+
+.tableTop {
+  margin-top: 14px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  thead tr {
+    background: #f1efe8;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 12px;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid #e6e2d8;
+  }
+}
+
+.bold {
+  font-weight: 600;
+}
+
+.badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.published {
+  background: #dcebdc;
+  color: #1f4d3a;
+}
+
+.draft {
+  background: #f5e7c8;
+  color: #8a6d1f;
+}
+
+.editLink {
+  color: #1f4d3a;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mutedSmall {
+  color: #7a857f;
+}
+
+.select {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #e6e2d8;
+  background: #f1efe8;
+}
+
+.empty {
+  padding: 20px;
+  text-align: center;
+  color: #7a857f;
+}
