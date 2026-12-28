@@ -1,74 +1,62 @@
 function OrderService(OrderModel) {
-  let service = {
+  return {
     create,
     findAll,
     findBySession,
+    find,
     update,
   };
 
-  function create(order) {
-    let newOrder = OrderModel(order);
-    return save(newOrder);
+  async function create(order) {
+    const created = await OrderModel.create(order);
+
+    return {
+      message: "Order Created",
+      order: created,
+    };
   }
 
-  function save(model) {
-    return new Promise(function (resolve, reject) {
-      model.save(function (err) {
-        if (err) reject("Could not create the order");
+  async function findAll(pagination, filter = {}) {
+    const { limit, skip, page } = pagination;
 
-        resolve({
-          message: "Order Created",
-          order: model,
-        });
-      });
-    });
+    const [orders, total] = await Promise.all([
+      OrderModel.find(filter)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+
+      OrderModel.countDocuments(filter),
+    ]);
+
+    return {
+      data: orders,
+      pagination: {
+        pageSize: limit,
+        page,
+        hasMore: skip + limit < total,
+        total,
+      },
+    };
   }
 
-  function findAll(pagination, filter = {}) {
-    const { limit, skip } = pagination;
-
-    return new Promise(function (resolve, reject) {
-      OrderModel.find(filter, {}, { skip, limit }, function (err, orders) {
-        if (err) reject("Could not load the orders");
-
-        resolve(orders);
-      });
-    }).then(async (orders) => {
-      const total = await OrderModel.count(filter);
-
-      return Promise.resolve({
-        data: orders,
-        pagination: {
-          pageSize: limit,
-          page: Math.floor(skip / limit),
-          hasMore: skip + limit < total,
-          total: total,
-        },
-      });
-    });
+  async function findBySession(session) {
+    return OrderModel.find({ session })
+      .sort({ createdAt: -1 })
+      .lean();
   }
 
-  function findBySession(session) {
-    return new Promise(function (resolve, reject) {
-      OrderModel.find({ session }, function (err, orders) {
-        if (err) reject("Could not load the session orders");
-
-        resolve(orders);
-      });
-    });
+  async function find(id) {
+    return OrderModel.findById(id).lean();
   }
 
-  function update(id, order) {
-    return new Promise(function (resolve, reject) {
-      OrderModel.findByIdAndUpdate(id, order, { new: true }, function (err, orderUpdated) {
-        if (err) reject("Could not update the order");
-
-        resolve(orderUpdated);
-      });
-    });
+  async function update(id, values) {
+    return OrderModel.findByIdAndUpdate(
+      id,
+      values,
+      { new: true, runValidators: true }
+    );
   }
-
-  return service;
 }
 
 module.exports = OrderService;

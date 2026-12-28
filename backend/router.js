@@ -8,7 +8,7 @@ let RouteAPI = require('./server/route');
 let MuseumAPI = require('./server/museum');
 let ProductAPI = require('./server/product');
 let SurveyAPI = require('./server/survey');
-let RatingAPI = require('./server/rating');   // ← NOVO
+let RatingAPI = require('./server/rating'); 
 
 const express = require('express');
 

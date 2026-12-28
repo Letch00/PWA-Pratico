@@ -7,6 +7,8 @@ const config = require('./config');
 const hostname = "127.0.0.1";
 const port = 3000;
 const cors = require("cors");
+const swaggerUi = require("swagger-ui-express");
+const swaggerSpec = require("./swagger");
 let router = require('./router');
 var app = express();
 
@@ -33,6 +35,7 @@ io.on("connection", (socket) => {
   });
 });
 
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use(router.init(io));
 app.use('/images', express.static(path.join(__dirname, 'images')))
 
