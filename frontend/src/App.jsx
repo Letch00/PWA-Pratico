@@ -39,7 +39,7 @@ function App() {
         {
             path: "/admin",
             element: (
-                <ProtectedRoute roles={["admin", "gestor", "utilizador"]}>
+                <ProtectedRoute roles={["admin", "gestor"]}>
                     <SideBar />
                 </ProtectedRoute>
             ),

@@ -77,30 +77,31 @@ export default function SideBar() {
       </aside>
 
       <div className="ga-main">
-        <header className="ga-topbar">
-          <strong>Casa da Memória</strong>
+        
+<header className="ga-topbar">
+  <strong>Casa da Memória</strong>
 
-          <div className="ga-topbar-actions">
-            <Link
-              to="/"
-              style={{
-                color: "#1f4d3a",
-                fontWeight: 600,
-                textDecoration: "none",
-                fontSize: 13,
-              }}
-            >
-              ← Voltar ao museu
-            </Link>
-          </div>
+  <div className="ga-topbar-actions">
+    <Link to="/" className="ga-back-link">
+      <span>←</span> Voltar ao museu
+    </Link>
 
-          <div className="ga-topbar-actions">
-            <span>{ROLE_LABEL[role]}</span>
-            <button type="button" onClick={handleLogout} className="ga-logout">
-              Terminar sessão
-            </button>
-          </div>
-        </header>
+    <div className="ga-user-actions">
+      <span className="ga-role">
+        {ROLE_LABEL[role] || "Utilizador"}
+      </span>
+
+      <button
+        type="button"
+        onClick={handleLogout}
+        className="ga-logout"
+      >
+        Terminar sessão
+      </button>
+    </div>
+  </div>
+</header>
+
 
         <Outlet />
       </div>
