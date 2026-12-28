@@ -1,6 +1,6 @@
 const Museum = require('./museum');
-const MusuemsSchema = require('./service');
+const MusuemsService = require('./service');
 
-const service = MusuemsSchema(Museum);
+const service = MusuemsService(Museum);
 
 module.exports = service;

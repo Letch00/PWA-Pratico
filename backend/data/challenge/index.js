@@ -1,6 +1,6 @@
-const Challenge = require('./message');
-const ChallengeSchema = require('./service');
+const Challenge = require('./challenge');
+const ChallengeService = require('./service');
 
-const service = ChallengeSchema(Challenge);
+const service = ChallengeService(Challenge);
 
 module.exports = service;

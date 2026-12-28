@@ -2,6 +2,7 @@ const bodyParser = require("body-parser");
 const express = require("express");
 const cookieParser = require("cookie-parser");
 const Points = require("../data/pointOfInterest");
+const Challenges = require("../data/challenge");
 const Users = require("../data/users");
 const scopes = require("../data/users/scopes");
 const VerifyToken = require("../middleware/token");
@@ -111,6 +112,20 @@ function PointRouter() {
         .then(() => res.status(204).send())
         .catch((err) => res.status(500).send({ message: err }));
     });
+
+  // criar um desafio para um ponto de interesse
+  router.route("/:pointId/challenges").post(
+    auth,
+    Users.autorize([scopes.Admin, scopes.Gestor, scopes.Utilizador]),
+    function (req, res) {
+      const body = { ...req.body, point: req.params.pointId };
+      if (req.roleUser === scopes.Utilizador) body.published = false;
+
+      Challenges.create(body)
+        .then((result) => res.status(201).send(result))
+        .catch((err) => res.status(500).send({ message: err }));
+    }
+  );
 
   return router;
 }
