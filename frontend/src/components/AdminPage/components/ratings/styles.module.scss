@@ -1,0 +1,183 @@
+.ratingsAdmin {
+  padding: 30px;
+  min-height: 100vh;
+  background: #f4f1ea;
+  color: #26352d;
+
+  .ratingsHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    p {
+      color: #777;
+      margin-top: 8px;
+    }
+  }
+
+  .ratingsRefresh {
+    background: #1f4d3a;
+    color: white;
+    border: none;
+    padding: 11px 17px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+
+    &:hover {
+      background: #163b2b;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  .ratingsStats {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+  }
+
+  .ratingStat {
+    flex: 1;
+    min-width: 180px;
+    background: #fffdf8;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    span {
+      color: #777;
+      font-size: 13px;
+    }
+
+    strong {
+      font-size: 27px;
+      color: #1f4d3a;
+    }
+  }
+
+  .ratingsTableContainer {
+    background: #fffdf8;
+    border-radius: 12px;
+    padding: 20px;
+    overflow-x: auto;
+  }
+
+  .ratingsTable {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+
+    th {
+      padding: 14px 12px;
+      white-space: nowrap;
+      border-bottom: 2px solid #e5e1d8;
+      color: #26352d;
+    }
+
+    td {
+      padding: 15px 12px;
+      border-bottom: 1px solid #eee;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+  }
+
+  .ratingStars {
+    color: #c49b42;
+    font-size: 17px;
+    letter-spacing: 1px;
+  }
+
+  .emptyStars {
+    color: #ddd;
+  }
+
+  .ratingNumber {
+    margin-left: 7px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .ratingComment {
+    min-width: 180px;
+    max-width: 300px;
+    white-space: normal !important;
+    line-height: 1.5;
+  }
+
+  .ratingDelete {
+    background: #a33b32;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 13px;
+    cursor: pointer;
+    transition: 0.2s;
+
+    &:hover {
+      background: #812c25;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  .ratingsError {
+    color: #b42318;
+    background: #fce8e6;
+    padding: 12px 15px;
+    border-radius: 8px;
+  }
+
+  .ratingsEmpty {
+    background: #fffdf8;
+    padding: 25px;
+    border-radius: 12px;
+    color: #777;
+  }
+}
+
+@media (max-width: 768px) {
+  .ratingsAdmin {
+    padding: 18px;
+
+    .ratingsHeader {
+      h1 {
+        font-size: 24px;
+      }
+    }
+
+    .ratingsStats {
+      gap: 12px;
+    }
+
+    .ratingStat {
+      min-width: 130px;
+    }
+
+    .ratingsTableContainer {
+      padding: 12px;
+    }
+  }
+}

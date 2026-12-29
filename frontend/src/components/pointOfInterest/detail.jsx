@@ -6,7 +6,8 @@ import Header from "../Header";
 import { apiFetch } from "../../services/api/config";
 import styles from "./details.module.scss";
 import { getSessionCredentials } from "../../services/api/visit";
-import { ChallengeList } from "../challenge";
+import Challenges from "../challenge";
+
 
 export default function PointOfInterestDetails() {
     const { pointId } = useParams();
@@ -15,9 +16,7 @@ export default function PointOfInterestDetails() {
     const [role, setRole] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [visitMessage, setVisitMessage] = useState("");
-    const [credentials, setCredentials] = useState(null);
-
+    const [showChallenges, setShowChallenges] = useState(false);
 
     const canEdit = role === "admin" || role === "gestor";
 
@@ -73,34 +72,41 @@ export default function PointOfInterestDetails() {
         loadPoint();
     }, [pointId]);
 
+    const [visitMessage, setVisitMessage] = useState("");
 
-    function markVisited() {
-        getSessionCredentials()
-            .then(({ sessionId, token }) => {
-                setCredentials({ sessionId, token });
 
-                return apiFetch(`/visits/${sessionId}/points/${pointId}`, {
+    async function markVisited() {
+        try {
+            const { sessionId, token } = await getSessionCredentials();
+
+            const res = await apiFetch(
+                `/visits/${sessionId}/points/${pointId}`,
+                {
                     method: "POST",
-                    headers: { "x-visitor-token": token },
-                });
-            })
-            .then(async (res) => {
-                const result = await res.json();
-                if (!res.ok) throw new Error(result.message);
-
-                if (result.message === "Point already visited" && !result.allPointsVisited) {
-                    setVisitMessage(`Este ponto já estava visitado (${result.visitedCount}/${result.totalPoints})`);
-                } else if (result.allPointsVisited) {
-                    setVisitMessage("Ponto visitado! Concluíste todos os pontos do percurso 🎉");
-                } else {
-                    setVisitMessage(`Ponto visitado! (${result.visitedCount}/${result.totalPoints})`);
+                    headers: {
+                        "x-visitor-token": token
+                    }
                 }
-            })
-            .catch((err) => {
-                setCredentials(null);
-                setVisitMessage(err.message);
-            });
+            );
+
+            const result = await res.json();
+
+            if (!res.ok) throw new Error(result.message);
+
+            setVisitMessage(
+                result.message === "Point already visited"
+                    ? "Este ponto já estava visitado"
+                    : `Ponto visitado! (${result.visitedCount}/${result.totalPoints})`
+            );
+
+            // Mostrar os desafios deste ponto
+            setShowChallenges(true);
+
+        } catch (err) {
+            setVisitMessage(err.message);
+        }
     }
+
 
     const roomName =
         typeof point?.room === "object"
@@ -187,12 +193,17 @@ export default function PointOfInterestDetails() {
                                     </span>
                                 )}
                             </header>
-
-                            {credentials && (
-    <section className={styles.section}>
-        <ChallengeList {...credentials} pointId={pointId} />
-    </section>
-)}
+                            {showChallenges && (
+                                <Challenges pointId={pointId} />
+                            )}
+                            {point.image && (
+                                <div className={styles.featuredImage}>
+                                    <img
+                                        src={point.image}
+                                        alt={point.title}
+                                    />
+                                </div>
+                            )}
 
                             <div style={{ margin: "16px 0" }}>
                                 <h3>Código QR</h3>
