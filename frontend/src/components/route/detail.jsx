@@ -4,11 +4,14 @@ import Sidebar from '../sidebar';
 import Header from '../Header';
 import styles from './styles.module.scss';
 import { apiFetch } from '../../services/api/config';
+import { getSessionCredentials } from '../../services/api/visit';
+
 
 export default function RouteDetail() {
   const { routeId } = useParams();
   const [route, setRoute] = useState(null);
   const [error, setError] = useState(null);
+  const [startMessage, setStartMessage] = useState('');
 
   useEffect(() => {
     apiFetch(`/routes/${routeId}`)
@@ -24,6 +27,23 @@ export default function RouteDetail() {
     `${window.location.origin}/routes/${routeId}`
   )}`;
 
+
+  const startRoute = () => {
+    getSessionCredentials()
+      .then(({ sessionId, token }) =>
+        apiFetch(`/visits/${sessionId}/route`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-visitor-token': token },
+          body: JSON.stringify({ routeId }),
+        })
+      )
+      .then(async (res) => {
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.message);
+        setStartMessage('Percurso iniciado! Agora marca os pontos como visitados.');
+      })
+      .catch((err) => setStartMessage(err.message));
+  };
   return (
     <div className={styles.pageLayout}>
       <Sidebar />
@@ -45,6 +65,13 @@ export default function RouteDetail() {
               <p className={styles.subtitle}>{route.description}</p>
               <p className={styles.cardInfo}>
                 {route.points.length} pontos · {route.estimatedMinutes} min
+              </p>
+
+              <p>
+                <button type="button" className={styles.cardLink} onClick={startRoute}>
+                  Começar este percurso
+                </button>{' '}
+                {startMessage}
               </p>
 
               <div style={{ margin: '16px 0' }}>

@@ -5,7 +5,7 @@ import Sidebar from "../sidebar";
 import Header from "../Header";
 import { apiFetch } from "../../services/api/config";
 import styles from "./details.module.scss";
-import { getSession } from "../../services/api/visit";
+import { getSessionCredentials } from "../../services/api/visit";
 
 export default function PointOfInterestDetails() {
     const { pointId } = useParams();
@@ -72,19 +72,27 @@ export default function PointOfInterestDetails() {
     const [visitMessage, setVisitMessage] = useState("");
 
     function markVisited() {
-        getSession()
-            .then((session) => apiFetch(`/visits/${session}/points/${pointId}`, { method: "POST" }))
-            .then(async (res) => {
-                const result = await res.json();
-                if (!res.ok) throw new Error(result.message);
-                setVisitMessage(
-                    result.badges.length > 0
-                        ? "Ponto visitado! Já concluíste um percurso 🎉"
-                        : `Ponto visitado! (${result.visitedPoints.length} pontos visitados)`
-                );
+    getSessionCredentials()
+        .then(({ sessionId, token }) =>
+            apiFetch(`/visits/${sessionId}/points/${pointId}`, {
+                method: "POST",
+                headers: { "x-visitor-token": token },
             })
-            .catch(() => setVisitMessage("Não foi possível marcar como visitado"));
-    }
+        )
+        .then(async (res) => {
+            const result = await res.json();
+            if (!res.ok) throw new Error(result.message);
+
+            if (result.message === "Point already visited") {
+                setVisitMessage("Este ponto já estava visitado");
+            } else if (result.allPointsVisited) {
+                setVisitMessage("Ponto visitado! Já visitaste todos os pontos do percurso 🎉");
+            } else {
+                setVisitMessage(`Ponto visitado! (${result.visitedCount}/${result.totalPoints})`);
+            }
+        })
+        .catch((err) => setVisitMessage(err.message));
+}
 
     const roomName =
         typeof point?.room === "object"
