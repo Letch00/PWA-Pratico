@@ -1,11 +1,17 @@
 import { useEffect, useState } from "react";
+import Sidebar from "../sidebar";
+import Header from "../Header";
+import styles from "../route/styles.module.scss";
 import { apiFetch } from "../../services/api/config";
+import { getSessionCredentials } from "../../services/api/visit";
 
-// Mostrar só depois de todos os pontos do percurso terem sido visitados
-export default function Challenges({ sessionId, token }) {
+// Lista os desafios dos pontos já visitados.
+// Com "pointId" mostra só o desafio desse ponto.
+export function ChallengeList({ sessionId, token, pointId }) {
   const [challenges, setChallenges] = useState(null);
   const [results, setResults] = useState({});
   const [totalScore, setTotalScore] = useState(0);
+  const [badge, setBadge] = useState(false);
   const [error, setError] = useState("");
 
   async function request(path, method = "GET", body) {
@@ -20,23 +26,36 @@ export default function Challenges({ sessionId, token }) {
   }
 
   useEffect(() => {
-    async function load() {
-      try {
-        await request("/complete-route", "POST");
-        const data = await request("/challenges");
-        setChallenges(data.challenges);
-      } catch (err) {
-        setError(err.message);
-      }
-    }
-    load();
-  }, [sessionId, token]);
+    request("/challenges")
+      .then((data) => {
+        const list = pointId
+          ? data.challenges.filter((c) => c.point._id === pointId)
+          : data.challenges;
+
+        setChallenges(list);
+        setTotalScore(data.totalScore);
+        setBadge(data.badges.length > 0);
+
+        // respostas dadas antes (se a página for recarregada)
+        const done = {};
+        data.answered.forEach((a) => {
+          done[a.challenge] = { answer: a.answer, correct: a.correct };
+        });
+        setResults(done);
+      })
+      .catch((err) => setError(err.message));
+  }, [sessionId, token, pointId]);
 
   async function answer(challengeId, index) {
     try {
       const data = await request(`/challenges/${challengeId}/answer`, "POST", { answer: index });
-      setResults((old) => ({ ...old, [challengeId]: data.correct }));
+
+      setResults((old) => ({
+        ...old,
+        [challengeId]: { answer: index, correct: data.correct, correctAnswer: data.correctAnswer },
+      }));
       setTotalScore(data.totalScore);
+      if (data.badgeAwarded) setBadge(true);
       setError("");
     } catch (err) {
       setError(err.message);
@@ -44,31 +63,77 @@ export default function Challenges({ sessionId, token }) {
   }
 
   if (!challenges) return <p>{error || "A carregar as perguntas..."}</p>;
-  if (challenges.length === 0) return <p>Este percurso ainda não tem perguntas.</p>;
-console.log("sessionId:", sessionId, "token:", token);
+  if (challenges.length === 0) return <p>Ainda não há perguntas para este ponto.</p>;
+
   return (
     <section>
-      <h2>Perguntas sobre o percurso</h2>
+      <h2>Desafios</h2>
       {error && <p>{error}</p>}
 
-      {challenges.map((c) => (
-        <div key={c._id}>
-          <h3>{c.point.title}</h3>
-          <p>{c.question}</p>
-          {c.options.map((option, index) => (
-            <button
-              key={index}
-              disabled={results[c._id] !== undefined}
-              onClick={() => answer(c._id, index)}
-            >
-              {option}
-            </button>
-          ))}
-          {results[c._id] !== undefined && <p>{results[c._id] ? "Certo!" : "Errado."}</p>}
-        </div>
-      ))}
+      {challenges.map((c) => {
+        const result = results[c._id];
+
+        return (
+          <div key={c._id} style={{ marginBottom: 20 }}>
+            <h3>{c.point.title}</h3>
+            <p>{c.question} ({c.score} pontos)</p>
+
+            {c.options.map((option, index) => (
+              <button
+                key={index}
+                type="button"
+                disabled={result !== undefined}
+                onClick={() => answer(c._id, index)}
+                style={{ display: "block", margin: "6px 0" }}
+              >
+                {result?.answer === index ? "➜ " : ""}
+                {option}
+              </button>
+            ))}
+
+            {result !== undefined && (
+              <p>
+                {result.correct ? "Certo!" : "Errado."}
+                {!result.correct && result.correctAnswer !== undefined &&
+                  ` A resposta certa era: ${c.options[result.correctAnswer]}`}
+              </p>
+            )}
+          </div>
+        );
+      })}
 
       <p>Pontuação: {totalScore}</p>
+      {badge && <p>🏅 Distinção: concluíste todos os pontos e desafios do percurso!</p>}
     </section>
+  );
+}
+
+// Página /challenges: todos os desafios dos pontos que já visitaste
+export default function Challenges() {
+  const [credentials, setCredentials] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    getSessionCredentials()
+      .then(setCredentials)
+      .catch((err) => setError(err.message));
+  }, []);
+
+  return (
+    <div className={styles.pageLayout}>
+      <Sidebar />
+
+      <main className={styles.mainContent}>
+        <Header />
+
+        <div className={styles.content}>
+          <h2 className={styles.title}>Desafios</h2>
+          <p className={styles.subtitle}>Responde às perguntas dos pontos que já visitaste.</p>
+
+          {error && <p>{error}</p>}
+          {credentials && <ChallengeList {...credentials} />}
+        </div>
+      </main>
+    </div>
   );
 }

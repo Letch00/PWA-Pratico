@@ -13,6 +13,38 @@ const VerifyToken = require("../middleware/token");
 const VerifyVisitorSession = require("../middleware/visitorSession");
 const scopes = require("../data/users/scopes");
 
+// distinção virtual: todos os pontos visitados E todos os desafios do percurso respondidos
+async function awardBadgeIfDone(session) {
+  if (!session.route) return false;
+
+  const route = await Route.findById(session.route);
+  if (!route) return false;
+
+  const visited = session.visitedPoints.map((id) => id.toString());
+  const allVisited = route.points.every((id) => visited.includes(id.toString()));
+  if (!allVisited) return false;
+
+  const challenges = await Challenge.find({
+    point: { $in: route.points },
+    published: true
+  }).select("_id");
+
+  const answered = session.answeredChallenges.map((a) => a.challenge.toString());
+  const allAnswered = challenges.every((c) => answered.includes(c._id.toString()));
+
+  const hasBadge = session.badges.some(
+    (badge) => badge.route.toString() === route._id.toString()
+  );
+
+  if (allAnswered && !hasBadge) {
+    session.badges.push({ route: route._id });
+    await session.save();
+    return true;
+  }
+
+  return false;
+}
+
 function VisitsRouter() {
   const router = express();
   router.use(express.json());
@@ -124,20 +156,18 @@ function VisitsRouter() {
 
       const session = req.visitorSession;
 
-      if (session.route) {
-        if (session.route.toString() !== routeId) {
-          return res.status(409).send({
-            message: "A route has already been selected for this visit"
-          });
-        }
-
+      if (session.route && session.route.toString() === routeId) {
         return res.status(200).send({
           message: "Route already selected",
           route: session.route
         });
       }
 
+      // o visitante pode mudar de percurso: o progresso recomeça neste percurso,
+      // mas os pontos já visitados, a pontuação e as medalhas mantêm-se
       session.route = route._id;
+      session.routeCompleted = false;
+      session.routeCompletedAt = undefined;
       await session.save();
 
       res.status(200).send({
@@ -163,12 +193,6 @@ function VisitsRouter() {
         if (!session.route) {
           return res.status(400).send({
             message: "Select a route first"
-          });
-        }
-
-        if (session.routeCompleted) {
-          return res.status(400).send({
-            message: "Route already completed"
           });
         }
 
@@ -207,9 +231,29 @@ function VisitsRouter() {
         );
 
         if (alreadyVisited) {
+          // o ponto já tinha sido visitado (por exemplo noutro percurso):
+          // o progresso deste percurso pode ficar concluído na mesma
+          const done = route.points.every(
+            id => session.visitedPoints.some(v => v.toString() === id.toString())
+          );
+
+          if (done && !session.routeCompleted) {
+            session.routeCompleted = true;
+            session.routeCompletedAt = new Date();
+            await session.save();
+          }
+
+          const badgeAwarded = await awardBadgeIfDone(session);
+
           return res.status(200).send({
             message: "Point already visited",
-            visitedPoints: session.visitedPoints
+            visitedPoints: session.visitedPoints,
+            visitedCount: route.points.filter(id =>
+              session.visitedPoints.some(v => v.toString() === id.toString())
+            ).length,
+            totalPoints: route.points.length,
+            allPointsVisited: done,
+            badgeAwarded
           });
         }
 
@@ -223,12 +267,24 @@ function VisitsRouter() {
           )
         );
 
+        // ao visitar o último ponto o percurso fica concluído
+        if (allPointsVisited && !session.routeCompleted) {
+          session.routeCompleted = true;
+          session.routeCompletedAt = new Date();
+          await session.save();
+        }
+
+        const badgeAwarded = await awardBadgeIfDone(session);
+
         res.status(200).send({
           message: "Point marked as visited",
           visitedPoints: session.visitedPoints,
-          visitedCount: session.visitedPoints.length,
+          visitedCount: route.points.filter((id) =>
+            session.visitedPoints.some((v) => v.toString() === id.toString())
+          ).length,
           totalPoints: route.points.length,
-          allPointsVisited
+          allPointsVisited,
+          badgeAwarded
         });
 
       } catch (err) {
@@ -301,12 +357,6 @@ function VisitsRouter() {
       try {
         const session = req.visitorSession;
 
-        if (!session.routeCompleted) {
-          return res.status(400).send({
-            message: "Complete the route first"
-          });
-        }
-
         const challenges = await Challenge.find({
           point: { $in: session.visitedPoints },
           published: true
@@ -323,7 +373,14 @@ function VisitsRouter() {
 
         res.status(200).send({
           challenges: result,
-          total: result.length
+          total: result.length,
+          totalScore: session.totalScore,
+          answered: session.answeredChallenges.map((a) => ({
+            challenge: a.challenge,
+            answer: a.answer,
+            correct: a.correct
+          })),
+          badges: session.badges
         });
 
       } catch (err) {
@@ -341,12 +398,6 @@ function VisitsRouter() {
     async function (req, res) {
       try {
         const session = req.visitorSession;
-
-        if (!session.routeCompleted) {
-          return res.status(400).send({
-            message: "Complete the route first"
-          });
-        }
 
         const { answer } = req.body;
         const challengeId = req.params.challengeId;
@@ -426,34 +477,7 @@ function VisitsRouter() {
           });
         }
 
-        // Verificar se todos os desafios estão respondidos
-        const allChallenges = await Challenge.find({
-          point: { $in: updatedSession.visitedPoints },
-          published: true
-        }).select("_id");
-
-        const allAnswered = allChallenges.every(
-          item => updatedSession.answeredChallenges.some(
-            answered => answered.challenge.toString() === item._id.toString()
-          )
-        );
-
-        let badgeAwarded = false;
-
-        if (
-          allAnswered &&
-          !updatedSession.badges.some(
-            badge => badge.route.toString() === updatedSession.route.toString()
-          )
-        ) {
-          updatedSession.badges.push({
-            route: updatedSession.route
-          });
-
-          await updatedSession.save();
-
-          badgeAwarded = true;
-        }
+        const badgeAwarded = await awardBadgeIfDone(updatedSession);
 
         res.status(200).send({
           message: correct
@@ -461,8 +485,8 @@ function VisitsRouter() {
             : "Incorrect answer",
           correct,
           earnedScore,
+          correctAnswer: challenge.correctAnswer,
           totalScore: updatedSession.totalScore,
-          allChallengesCompleted: allAnswered,
           badgeAwarded
         });
 
