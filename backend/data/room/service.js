@@ -3,6 +3,8 @@ function RoomService(RoomModel) {
         create,
         findAll,
         find,
+        update,
+        remove,
     };
 
     function create(room) {
@@ -73,6 +75,17 @@ function RoomService(RoomModel) {
                     resolve(updatedRoom);
                 }
             );
+        });
+    }
+
+    
+        function remove(id) {
+        return new Promise(function (resolve, reject) {
+            RoomModel.findByIdAndDelete(id, function (err) {
+                if (err) return reject("Could not remove the room");
+
+                resolve();
+            });
         });
     }
 

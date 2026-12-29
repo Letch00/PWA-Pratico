@@ -1,6 +1,7 @@
-
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+
+import { UsersContext } from "../../../../contexts/UsersProvider/UsersContext";
 
 const API_URL = "/api";
 
@@ -20,9 +21,12 @@ async function api(path, options = {}) {
     return data;
 }
 
+// serve para criar (/admin/rooms/novo) e para editar (/admin/rooms/:roomId)
 export default function RoomEdit() {
     const { roomId } = useParams();
     const navigate = useNavigate();
+    const { role } = useContext(UsersContext);
+    const isNew = roomId === "novo";
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -35,6 +39,12 @@ export default function RoomEdit() {
     });
 
     useEffect(() => {
+        // uma sala nova não tem nada para carregar
+        if (isNew) {
+            setLoading(false);
+            return;
+        }
+
         api(`/rooms/${roomId}`)
             .then((room) => {
                 setForm({
@@ -47,7 +57,7 @@ export default function RoomEdit() {
                 setMessage({ ok: false, text: error.message });
             })
             .finally(() => setLoading(false));
-    }, [roomId]);
+    }, [roomId, isNew]);
 
     async function save() {
         if (!form.name.trim() || !form.description.trim()) {
@@ -62,14 +72,20 @@ export default function RoomEdit() {
         setMessage(null);
 
         try {
-            await api(`/rooms/${roomId}`, {
-                method: "PUT",
+            // sala nova: POST /rooms | sala existente: PUT /rooms/:id
+            await api(isNew ? "/rooms" : `/rooms/${roomId}`, {
+                method: isNew ? "POST" : "PUT",
                 body: JSON.stringify({
                     name: form.name.trim(),
                     description: form.description.trim(),
                     available: form.available,
                 }),
             });
+
+            if (isNew) {
+                navigate("/admin/rooms");
+                return;
+            }
 
             setMessage({
                 ok: true,
@@ -79,6 +95,17 @@ export default function RoomEdit() {
             setMessage({ ok: false, text: error.message });
         } finally {
             setSaving(false);
+        }
+    }
+
+    async function remove() {
+        if (!window.confirm("Remover esta sala?")) return;
+
+        try {
+            await api(`/rooms/${roomId}`, { method: "DELETE" });
+            navigate("/admin/rooms");
+        } catch (error) {
+            setMessage({ ok: false, text: error.message });
         }
     }
 
@@ -102,10 +129,12 @@ export default function RoomEdit() {
             }}>
                 <div>
                     <h1 style={{ margin: "0 0 4px", fontSize: 28 }}>
-                        Editar sala
+                        {isNew ? "Nova sala" : "Editar sala"}
                     </h1>
                     <p style={{ margin: 0, color: "#7a857f", fontSize: 13 }}>
-                        Altere as informações da sala.
+                        {isNew
+                            ? "Preencha as informações da nova sala."
+                            : "Altere as informações da sala."}
                     </p>
                 </div>
 
@@ -125,7 +154,11 @@ export default function RoomEdit() {
                             opacity: saving ? 0.6 : 1,
                         }}
                     >
-                        {saving ? "A guardar..." : "Guardar alterações"}
+                        {saving
+                            ? "A guardar..."
+                            : isNew
+                                ? "Criar sala"
+                                : "Guardar alterações"}
                     </button>
 
                     <button
@@ -143,6 +176,26 @@ export default function RoomEdit() {
                     >
                         Voltar às salas
                     </button>
+
+                    {/* só o Administrador remove salas (a API também verifica) */}
+                    {!isNew && role === "admin" && (
+                        <button
+                            type="button"
+                            onClick={remove}
+                            style={{
+                                padding: "10px 18px",
+                                borderRadius: 8,
+                                border: "1px solid #b3261e",
+                                background: "transparent",
+                                color: "#b3261e",
+                                fontWeight: 600,
+                                fontSize: 13,
+                                cursor: "pointer",
+                            }}
+                        >
+                            Remover sala
+                        </button>
+                    )}
                 </div>
             </div>
 

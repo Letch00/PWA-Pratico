@@ -91,6 +91,10 @@ export default function PointOfInterestDetails() {
             ? point.room?.name
             : point?.room;
 
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(
+    `${window.location.origin}/pointsOfInterest/${pointId}`
+)}`;
+
     return (
         <div className={styles.pageLayout}>
             <Sidebar />
@@ -176,6 +180,14 @@ export default function PointOfInterestDetails() {
                                     />
                                 </div>
                             )}
+
+                            <div style={{ margin: "16px 0" }}>
+                                <h3>Código QR</h3>
+                                <img src={qrUrl} alt="Código QR desta página" width="150" height="150" />
+                                <p>
+                                    <a href={qrUrl} target="_blank" rel="noreferrer">Abrir o QR para guardar</a>
+                                </p>
+                            </div>
 
                             {point.visible?.description !== false && (
                                 <section className={styles.section}>

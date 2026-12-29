@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { UsersContext } from "../../../../contexts/UsersProvider/UsersContext";
 
 const API_URL = "/api";
 
@@ -22,6 +23,7 @@ const LAYOUTS = [
 export default function PointOfInterestEdit() {
   const { pointId } = useParams();
   const navigate = useNavigate();
+  const { role } = useContext(UsersContext);
 
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -53,7 +55,8 @@ export default function PointOfInterestEdit() {
           title: p.title || "",
           description: p.description || "",
           category: p.category || "",
-          room: p.room || "",
+          // o backend devolve a sala preenchida (objeto); o formulário guarda só o id
+          room: p.room?._id || p.room || "",
           published: Boolean(p.published),
           image: p.image || "",
           gallery: p.gallery || [],
@@ -83,6 +86,17 @@ export default function PointOfInterestEdit() {
     }
   }
 
+  async function remove() {
+    if (!window.confirm("Remover este ponto de interesse?")) return;
+
+    try {
+      await api(`/points/${pointId}`, { method: "DELETE" });
+      navigate("/admin/points");
+    } catch (e) {
+      setMessage({ ok: false, text: e.message });
+    }
+  }
+
   if (loading) return <div style={{ padding: 40 }}>A carregar…</div>;
 
   return (
@@ -99,6 +113,13 @@ export default function PointOfInterestEdit() {
           <button onClick={() => navigate("/admin/points")} style={{ padding: "10px 18px", borderRadius: 8, border: 0, background: "#1f4d3a", color: "#fff", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>
             Voltar aos pontos
           </button>
+
+          {/* só o Administrador remove pontos (a API também verifica) */}
+          {role === "admin" && (
+            <button onClick={remove} style={{ padding: "10px 18px", borderRadius: 8, border: "1px solid #b3261e", background: "transparent", color: "#b3261e", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>
+              Remover ponto
+            </button>
+          )}
         </div>
       </div>
 

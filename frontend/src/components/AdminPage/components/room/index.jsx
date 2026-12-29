@@ -80,6 +80,12 @@ export default function RoomAdmin() {
                 Consulta todas as salas existentes no museu.
             </p>
 
+            <p style={{ marginBottom: 16 }}>
+                <Link to="/admin/rooms/novo" style={{ color: "#1f4d3a", fontWeight: 600, textDecoration: "none" }}>
+                    + Nova sala
+                </Link>
+            </p>
+
             <input
                 type="search"
                 placeholder="Pesquisar sala..."

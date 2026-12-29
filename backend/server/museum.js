@@ -31,6 +31,13 @@ function MuseumRouter() {
         .catch((err) => res.status(500).send({ message: err }));
     });
 
+  // só o Administrador edita os dados do museu
+  router.route("/:museumId").put(auth, Users.autorize([scopes.Admin]), function (req, res) {
+    Museum.update(req.params.museumId, req.body)
+      .then((museum) => res.status(200).send(museum))
+      .catch((err) => res.status(500).send({ message: err }));
+  });
+
   return router;
 }
 

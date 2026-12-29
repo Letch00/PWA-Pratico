@@ -32,6 +32,7 @@ import CustomRoute from "./components/route/custom";
 import Challenges from "./components/challenge";
 import Cart from "./components/cart";
 import StockNotifications from "./components/stockNotifications";
+import RoomDetail from "./components/room/detail";
 
 
 function App() {
@@ -65,6 +66,10 @@ function App() {
         {
             path: "/rooms",
             element: <Rooms />,
+        },
+                {
+            path: "/rooms/:roomId",
+            element: <RoomDetail />,
         },
         {
             path: "/routes",

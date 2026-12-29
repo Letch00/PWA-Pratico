@@ -5,6 +5,7 @@ import "./styles.scss";
 
 // Quem pode ver cada ligação (as que não estão aqui são para todos)
 const ONLY = {
+  "/admin/museu": ["admin"], // NOVO
   "/admin/users": ["admin"],
   "/admin/loja": ["admin", "gestor"],
   "/admin/satisfacao": ["admin", "gestor"],
@@ -18,6 +19,7 @@ const ROLE_LABEL = {
 
 const NAV = [
   { to: "/admin", label: "Visão geral", icon: "▦" },
+  { to: "/admin/museu", label: "Museu", icon: "⌂" }, // NOVO
   { to: "/admin/points", label: "Pontos de interesse", icon: "◎" },
   { to: "/admin/rooms", label: "Salas", icon: "▢" },
   { to: "/admin/percursos", label: "Percursos", icon: "↗" },
@@ -77,34 +79,32 @@ export default function SideBar() {
       </aside>
 
       <div className="ga-main">
-        
-<header className="ga-topbar">
-  <strong>Casa da Memória</strong>
+        <header className="ga-topbar">
+          <strong>Casa da Memória</strong>
 
-  <div className="ga-topbar-actions">
-    <Link to="/" className="ga-back-link">
-      <span>←</span> Voltar ao museu
-    </Link>
+          <div className="ga-topbar-actions">
+            <Link to="/" className="ga-back-link">
+              <span>←</span> Voltar ao museu
+            </Link>
 
-    <div className="ga-user-actions">
-      <span className="ga-role">
-        {ROLE_LABEL[role] || "Utilizador"}
-      </span>
+            <div className="ga-user-actions">
+              <span className="ga-role">
+                {ROLE_LABEL[role] || "Utilizador"}
+              </span>
 
-      <button
-        type="button"
-        onClick={handleLogout}
-        className="ga-logout"
-      >
-        Terminar sessão
-      </button>
-    </div>
-  </div>
-</header>
-
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="ga-logout"
+              >
+                Terminar sessão
+              </button>
+            </div>
+          </div>
+        </header>
 
         <Outlet />
       </div>
     </div>
   );
-}
+} 

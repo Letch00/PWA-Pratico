@@ -2,6 +2,7 @@ function MuseumService(MuseumModel) {
   let service = {
     create,
     find,
+    update,
   };
 
   function create(museum) {
@@ -31,6 +32,30 @@ function MuseumService(MuseumModel) {
       });
     });
   }
+
+    function update(id, museum) {
+    return new Promise(function (resolve, reject) {
+      MuseumModel.findByIdAndUpdate(
+        id,
+        {
+          name: museum.name,
+          description: museum.description,
+          hourAvailable: museum.hourAvailable,
+          image: museum.image,
+          contacts: museum.contacts,
+        },
+        { new: true, runValidators: true },
+        function (err, updated) {
+          if (err) return reject(err);
+          if (!updated) return reject("Museum not found");
+
+          resolve(updated);
+        }
+      );
+    });
+  }
+
+  
 
   return service;
 }
