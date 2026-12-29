@@ -11,7 +11,7 @@ const menuItems = [
   { id: 'challenges', label: 'Desafios', icon: '◆', path: '/challenges' },
   { id: 'satisfacao', label: 'Satisfação', icon: '♡', path: '/ratings' }, //MUDAR ISTO PARA INGLES
   { id: 'shop', label: 'Loja', icon: '▣', path: '/shop' },
-  { id: 'encomendas', label: 'Encomendas', icon: '☰', path: '/encomendas' }, //MUDAR ISTO PARA INGLES
+  { id: 'encomendas', label: 'Encomendas', icon: '☰', path: '/orders' }, //MUDAR ISTO PARA INGLES
   { id: 'contacts', label: 'Mensagens', icon: '○', path: '/contacts' },
   { id: 'profile', label: 'Perfil', icon: '△', path: '/profile' },
 ];

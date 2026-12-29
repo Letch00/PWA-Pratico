@@ -4,13 +4,6 @@ import Sidebar from '../sidebar';
 import Header from '../Header';
 import styles from './styles.module.scss';
 import { apiFetch } from '../../services/api/config';
-import { getSession } from '../../services/api/visit';
-
-const STATUS = {
-  confirmed: 'Pedido',
-  ready: 'Pronta para levantamento',
-  delivered: 'Entregue',
-};
 
 export default function Shop() {
   const navigate = useNavigate();
@@ -19,9 +12,7 @@ export default function Shop() {
   const [cart, setCart] = useState(() => {
     return JSON.parse(localStorage.getItem('shopCart') || '{}');
   });
-  const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [ordersLoading, setOrdersLoading] = useState(false);
   const [error, setError] = useState('');
 
   const cartCount = Object.values(cart).reduce(
@@ -42,36 +33,6 @@ export default function Shop() {
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }, []);
-
-  async function loadOrders() {
-    setOrdersLoading(true);
-
-    try {
-      const session = await getSession();
-
-      const res = await apiFetch(`/orders/session/${session}`, {
-        headers: {
-          'x-visitor-token': localStorage.getItem('visitSessionToken'),
-        },
-      });
-
-      const result = await res.json();
-
-      if (!res.ok) {
-        throw new Error(result.message || 'Erro ao carregar encomendas.');
-      }
-
-      setOrders(Array.isArray(result) ? result : result.data || []);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setOrdersLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    loadOrders();
   }, []);
 
   function addToCart(product) {
@@ -162,55 +123,6 @@ export default function Shop() {
             ))}
           </div>
 
-          <section className={styles.ordersBox}>
-            <div className={styles.sectionHeading}>
-              <h3>As minhas encomendas</h3>
-
-              <button
-                type="button"
-                className={styles.refreshButton}
-                onClick={loadOrders}
-              >
-                Atualizar
-              </button>
-            </div>
-
-            {ordersLoading && <p>A carregar encomendas...</p>}
-
-            {!ordersLoading && !orders.length && (
-              <p>Ainda não tens encomendas.</p>
-            )}
-
-            {orders.map((order) => (
-              <article className={styles.orderCard} key={order._id}>
-                <div>
-                  <strong>
-                    Encomenda #{order._id.toUpperCase()}
-                  </strong>
-                  <span>
-                    {order.createdAt
-                      ? new Date(order.createdAt).toLocaleString('pt-PT')
-                      : ''}
-                  </span>
-                </div>
-
-                <p>
-                  {order.items
-                    .map((item) => `${item.quantity} × ${item.name}`)
-                    .join(', ')}
-                </p>
-
-                <div className={styles.sectionHeading}>
-                  <strong>
-                    {Number(order.total).toFixed(2).replace('.', ',')} €
-                  </strong>
-                  <span className={styles.orderStatus}>
-                    {STATUS[order.status] || order.status}
-                  </span>
-                </div>
-              </article>
-            ))}
-          </section>
         </div>
       </main>
     </div>

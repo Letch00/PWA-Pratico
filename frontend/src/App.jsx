@@ -33,7 +33,7 @@ import Challenges from "./components/challenge";
 import Cart from "./components/cart";
 import StockNotifications from "./components/stockNotifications";
 import RoomDetail from "./components/room/detail";
-
+import Orders from "./components/orders";
 
 function App() {
     const router = createBrowserRouter([
@@ -86,6 +86,10 @@ function App() {
         {
             path: "/shop",
             element: <Shop />,
+        },
+        {
+            path: "/orders",
+            element: <Orders/>
         },
         {
             path: "/login",

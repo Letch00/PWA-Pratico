@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Sidebar from '../sidebar';
 import Header from '../Header';
 import styles from './styles.module.scss';
+import { Link } from 'react-router-dom';
 
 export default function HomePage() {
   const [museum, setMuseum] = useState(null);
@@ -25,53 +26,85 @@ export default function HomePage() {
       <main className={styles.mainContent}>
         <Header />
 
-        <h2 className={styles.welcomeTitle}>
-          Bem-vindo à {museum?.name || 'Casa da Memória'}
-        </h2>
-        <p className={styles.welcomeSubtitle}>
-          {museum?.description || 'Explore a história da cidade, ao seu ritmo.'}
-        </p>
+        <div className={styles.pageHeader}>
+          <span className={styles.eyebrow}>MUSEU</span>
+          <h2 className={styles.pageTitle}>
+            Bem-vindo à {museum?.name || 'Casa da Memória'}
+          </h2>
+          <p className={styles.pageSubtitle}>
+            {museum?.description || 'Explore a história da cidade, ao seu ritmo.'}
+          </p>
+        </div>
 
+        {/* HERO */}
         <div
           className={styles.heroBanner}
           style={
             museum?.image && museum.image !== 'image'
-              ? { backgroundImage: `url(${museum.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+              ? {
+                  backgroundImage: `linear-gradient(rgba(31, 45, 39, 0.75), rgba(31, 45, 39, 0.85)), url(${museum.image})`,
+                }
               : undefined
           }
         >
-          <h3 className={styles.heroTitle}>UMA VIAGEM PELA MEMÓRIA DA CIDADE</h3>
+          <span className={styles.heroBadge}>Visita interativa</span>
+          <h3 className={styles.heroTitle}>Uma viagem pela memória da cidade</h3>
           <p className={styles.heroDesc}>
             Histórias, objetos e pessoas que nos ligam.
           </p>
-          <button className={styles.btnStart}>Começar visita</button>
+          <Link to="/routes" className={styles.btnStart}>
+            Começar visita →
+          </Link>
         </div>
 
-        {/* Informações gerais do museu exigidas no guia */}
+        {/* INFO */}
         {!loading && museum && (
-          <div className={styles.cardsGrid} style={{ marginBottom: '24px' }}>
-            <div className={styles.card}>
-              <h4>Horário</h4>
-              <p>{museum.hourAvailable}</p>
+          <div className={styles.infoGrid}>
+            <div className={styles.infoCard}>
+              <span className={styles.infoLabel}>Horário</span>
+              <p className={styles.infoValue}>{museum.hourAvailable || '—'}</p>
             </div>
-            <div className={styles.card}>
-              <h4>Contactos</h4>
-              <p>Email: {museum.contacts?.email}</p>
-              <p>Telefone: {museum.contacts?.phone}</p>
+            <div className={styles.infoCard}>
+              <span className={styles.infoLabel}>Contactos</span>
+              <p className={styles.infoValue}>{museum.contacts?.email || '—'}</p>
+              <p className={styles.infoValue}>{museum.contacts?.phone || '—'}</p>
             </div>
           </div>
         )}
 
+        {/* FEATURES */}
+        <div className={styles.sectionLabel}>Explorar</div>
+
         <div className={styles.cardsGrid}>
-          <div className={styles.card}>
-            <h4>Salas e pontos</h4>
-          </div>
-          <div className={styles.card}>
-            <h4>Percursos guiados</h4>
-          </div>
-          <div className={styles.card}>
-            <h4>Desafios</h4>
-          </div>
+          <Link to="/pointsOfInterest" className={styles.card}>
+            <div className={styles.cardBody}>
+              <span className={styles.cardCategory}>Coleção</span>
+              <h3 className={styles.cardTitle}>Salas e pontos</h3>
+              <p className={styles.cardDesc}>
+                Descubra os espaços e os objetos que contam a história da cidade.
+              </p>
+            </div>
+          </Link>
+
+          <Link to="/routes" className={styles.card}>
+            <div className={styles.cardBody}>
+              <span className={styles.cardCategory}>Itinerários</span>
+              <h3 className={styles.cardTitle}>Percursos guiados</h3>
+              <p className={styles.cardDesc}>
+                Siga percursos pensados para diferentes idades e interesses.
+              </p>
+            </div>
+          </Link>
+
+          <Link to="/challenges" className={styles.card}>
+            <div className={styles.cardBody}>
+              <span className={styles.cardCategory}>Interativo</span>
+              <h3 className={styles.cardTitle}>Desafios</h3>
+              <p className={styles.cardDesc}>
+                Participe em atividades e teste os seus conhecimentos.
+              </p>
+            </div>
+          </Link>
         </div>
       </main>
     </div>
