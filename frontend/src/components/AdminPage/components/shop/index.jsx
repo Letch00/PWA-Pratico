@@ -78,7 +78,7 @@ export default function ShopAdmin() {
 
         <p className={styles.actionRow}>
           <Link
-            to="/admin/loja/novo"
+            to="/admin/shop/new"
             className={`ga-primary ${styles.btnLink}`}
           >
             Novo produto
@@ -120,7 +120,7 @@ export default function ShopAdmin() {
                   </td>
                   <td>
                     <Link
-                      to={`/admin/loja/${product._id}`}
+                      to={`/admin/shop/${product._id}`}
                       className={styles.editLink}
                     >
                       Editar

@@ -37,7 +37,7 @@ export default function RouteAdmin() {
         <h2>Percursos registados ({filteredRoutes.length})</h2>
 
         <p style={{ margin: "14px 0" }}>
-          <Link to="/admin/percursos/novo" className="ga-primary" style={{ textDecoration: "none", display: "inline-block" }}>
+          <Link to="/admin/route/new" className="ga-primary" style={{ textDecoration: "none", display: "inline-block" }}>
             Novo percurso
           </Link>
         </p>
@@ -69,7 +69,7 @@ export default function RouteAdmin() {
                       </span>
                     </td>
                     <td style={{ padding: 12 }}>
-                      <Link to={`/admin/percursos/${route._id}`} style={{ color: "#1f4d3a", fontWeight: 600, textDecoration: "none" }}>
+                      <Link to={`/admin/route/${route._id}`} style={{ color: "#1f4d3a", fontWeight: 600, textDecoration: "none" }}>
                         Editar
                       </Link>
                     </td>

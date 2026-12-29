@@ -77,7 +77,7 @@ export default function RouteEdit() {
     try {
       if (isNew) {
         await api("/routes", { method: "POST", body: JSON.stringify(body) });
-        navigate("/admin/percursos");
+        navigate("/admin/route");
       } else {
         await api(`/routes/${routeId}`, { method: "PUT", body: JSON.stringify(body) });
         setMessage({ ok: true, text: "Alterações guardadas com sucesso." });
@@ -94,7 +94,7 @@ export default function RouteEdit() {
 
     try {
       await api(`/routes/${routeId}`, { method: "DELETE" });
-      navigate("/admin/percursos");
+      navigate("/admin/route");
     } catch (error) {
       setMessage({ ok: false, text: error.message });
     }
@@ -152,7 +152,7 @@ export default function RouteEdit() {
           <button type="submit" className="ga-primary" disabled={saving}>
             {saving ? "A guardar..." : "Guardar"}
           </button>
-          <Link to="/admin/percursos" className="ga-link" style={{ textDecoration: "none" }}>
+          <Link to="/admin/route" className="ga-link" style={{ textDecoration: "none" }}>
             Voltar aos percursos
           </Link>
           {!isNew && role === "admin" && (

@@ -7,7 +7,7 @@ import "./styles.scss";
 const ONLY = {
   "/admin/museu": ["admin"], // NOVO
   "/admin/users": ["admin"],
-  "/admin/loja": ["admin", "gestor"],
+  "/admin/shop": ["admin", "gestor"],
   "/admin/satisfacao": ["admin", "gestor"],
 };
 
@@ -22,9 +22,9 @@ const NAV = [
   { to: "/admin/museu", label: "Museu", icon: "⌂" }, // NOVO
   { to: "/admin/points", label: "Pontos de interesse", icon: "◎" },
   { to: "/admin/rooms", label: "Salas", icon: "▢" },
-  { to: "/admin/percursos", label: "Percursos", icon: "↗" },
+  { to: "/admin/route", label: "Percursos", icon: "↗" },
   { to: "/admin/satisfacao", label: "Satisfação", icon: "♡" },
-  { to: "/admin/loja", label: "Loja e encomendas", icon: "▣" },
+  { to: "/admin/shop", label: "Loja e encomendas", icon: "▣" },
   { to: "/admin/mensagens", label: "Mensagens e equipa", icon: "✉" },
   { to: "/admin/users", label: "Utilizadores", icon: "◎" },
 ];

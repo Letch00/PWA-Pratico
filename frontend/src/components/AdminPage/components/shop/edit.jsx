@@ -57,7 +57,7 @@ export default function ShopEdit() {
     try {
       if (isNew) {
         await api("/products", { method: "POST", body: JSON.stringify(body) });
-        navigate("/admin/loja");
+        navigate("/admin/shop");
       } else {
         await api(`/products/${productId}`, { method: "PUT", body: JSON.stringify(body) });
         setMessage({ ok: true, text: "Alterações guardadas com sucesso." });
@@ -74,7 +74,7 @@ export default function ShopEdit() {
 
     try {
       await api(`/products/${productId}`, { method: "DELETE" });
-      navigate("/admin/loja");
+      navigate("/admin/shop");
     } catch (error) {
       setMessage({ ok: false, text: error.message });
     }
@@ -131,7 +131,7 @@ export default function ShopEdit() {
           <button type="submit" className="ga-primary" disabled={saving}>
             {saving ? "A guardar..." : "Guardar"}
           </button>
-          <Link to="/admin/loja" className="ga-link" style={{ textDecoration: "none" }}>
+          <Link to="/admin/shop" className="ga-link" style={{ textDecoration: "none" }}>
             Voltar à loja
           </Link>
           {!isNew && role === "admin" && (
