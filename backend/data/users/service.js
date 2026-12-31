@@ -48,23 +48,19 @@ function createToken(user) {
   }
 
   function findUser({ username, password, isQrCode }) {
-    return UserModel.findOne({ username }).then((user) => {
-      if (!user) return Promise.reject("This data is wrong");
+  return UserModel.findOne({ username }).then((user) => {
+    if (!user) return Promise.reject("This data is wrong");
 
-      if (user.status !== "active") {
-        return Promise.reject("Conta pendente de aprovação pelo Administrador");
-      }
+    if (user.status !== "active") {
+      return Promise.reject("Conta pendente de aprovação pelo Administrador");
+    }
 
-      if (isQrCode) {
-        return user.password === password
-          ? user
-          : Promise.reject("User not valid");
-      }
-      return bcrypt
-        .compare(password, user.password)
-        .then((match) => (match ? user : Promise.reject("User not valid")));
-    });
-  }
+    // Login normal e login por QR: ambos validam a password com bcrypt
+    return bcrypt
+      .compare(password, user.password)
+      .then((match) => (match ? user : Promise.reject("User not valid")));
+  });
+}
 
 
   function findAll({ pagination }) {
