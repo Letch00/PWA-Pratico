@@ -34,6 +34,15 @@ import Cart from "./components/cart";
 import StockNotifications from "./components/stockNotifications";
 import RoomDetail from "./components/room/detail";
 import Orders from "./components/orders";
+import Messages from "./components/messages";
+import MessagesAdmin from "./components/AdminPage/components/messages";
+import ChatNotifications from "./components/chatNotifications";
+
+const TEAM = ["admin", "gestor", "utilizador"];
+const MANAGERS = ["admin", "gestor"];
+
+// páginas do backoffice que o perfil Utilizador não pode abrir
+const managersOnly = (page) => <ProtectedRoute roles={MANAGERS}>{page}</ProtectedRoute>;
 
 function App() {
     const router = createBrowserRouter([
@@ -44,25 +53,31 @@ function App() {
         {
             path: "/admin",
             element: (
-                <ProtectedRoute roles={["admin", "gestor"]}>
+                <ProtectedRoute roles={TEAM}>
                     <SideBar />
                 </ProtectedRoute>
             ),
             children: [
-                { index: true, element: <ManagePage /> },
+                // Apenas Admin e Gestor veem o dashboard com indicadores e satisfação
+                { index: true, element: managersOnly(<ManagePage />) },
+                
+                // Utilizador PODE aceder para criar e editar em rascunho
                 { path: "points", element: <PointOfInterestAdmin /> },
                 { path: "points/new", element: <PointOfInterestCreate /> },
                 { path: "pontos/:pointId", element: <PointOfInterestEdit /> },
                 { path: "rooms", element: <RoomAdmin /> },
                 { path: "rooms/:roomId", element: <RoomEdit /> },
-
                 { path: "route", element: <RouteAdmin /> },
                 { path: "route/:routeId", element: <RouteEdit /> },
-                { path: "shop", element: <ShopAdmin /> },
-                { path: "shop/:productId", element: <ShopEdit /> },
-                { path: "users", element: <UsersAdmin /> },
+                { path: "mensagens", element: <MessagesAdmin /> },
+
+                // Reservado a perfis superiores (Admin e Gestor)
+                { path: "shop", element: managersOnly(<ShopAdmin />) },
+                { path: "shop/:productId", element: managersOnly(<ShopEdit />) },
+                { path: "users", element: <ProtectedRoute roles={["admin"]}><UsersAdmin /></ProtectedRoute> },
             ],
         },
+
         {
             path: "/rooms",
             element: <Rooms />,
@@ -90,6 +105,10 @@ function App() {
         {
             path: "/orders",
             element: <Orders/>
+        },
+        {
+            path: "/contacts",
+            element: <Messages />,
         },
         {
             path: "/login",
@@ -138,6 +157,7 @@ function App() {
                 <ToastContainer />
                 <StockNotifications />
                 <UsersProvider>
+                    <ChatNotifications router={router} />
                     <RouterProvider router={router} />
                 </UsersProvider>
             </ThemeProvider>

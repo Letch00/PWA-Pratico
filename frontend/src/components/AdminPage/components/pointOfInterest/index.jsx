@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import styles from "./styles.module.scss";
 
 const API_URL = "/api";
 
@@ -44,67 +45,76 @@ export default function PointOfInterestAdmin() {
   });
 
   return (
-    <div style={{ padding: "32px 36px", background: "#f4f1ea", minHeight: "100vh", fontFamily: "system-ui, sans-serif" }}>
-      <p style={{ margin: "0 0 4px", fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "#1f4d3a" }}>
-        ÁREA DE ADMINISTRAÇÃO
-      </p>
-      <h1 style={{ margin: "0 0 6px", fontSize: 32, color: "#1c2b23" }}>Pontos de interesse</h1>
-      <p style={{ margin: "0 0 28px", color: "#7a857f", fontSize: 13 }}>
+    <div className={styles.page}>
+      <p className={styles.eyebrow}>ÁREA DE ADMINISTRAÇÃO</p>
+      <h1 className={styles.pageTitle}>Pontos de interesse</h1>
+      <p className={styles.subtitleSpaced}>
         Consulte os conteúdos do guia, a sala associada e o estado de publicação.
       </p>
 
-      <div style={{ display: "flex", gap: 12, marginBottom: 20 }}>
+      <div className={styles.searchBar}>
         <input
           type="search"
           placeholder="Pesquisar por título ou sala"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          style={{ flex: 1, padding: "12px 14px", borderRadius: 8, border: "1px solid #e6e2d8", background: "#fffdf8", fontSize: 13 }}
+          className={styles.searchInput}
         />
-        <button style={{ padding: "12px 20px", borderRadius: 8, border: 0, background: "#1f4d3a", color: "#fff", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>
+        <button type="button" className={styles.btnPrimaryLarge}>
           Pesquisar
         </button>
       </div>
 
-      <div style={{ background: "#fffdf8", borderRadius: 12, padding: 22, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
-        <h2 style={{ margin: "0 0 14px", fontSize: 18 }}> Pontos de interesse registadas ({filteredPoints.length})</h2>
-        
-          <Link to="/admin/points/new" style={{ display: "inline-block", marginBottom: 20, padding: "12px 20px", borderRadius: 8, background: "#1f4d3a", color: "#fff", fontWeight: 600, fontSize: 13, textDecoration: "none" }}>
-            Novo ponto
-          </Link>
-        
+      <div className={styles.cardCompact}>
+        <h2 className={styles.tableSectionTitle}>
+          Pontos de interesse registadas ({filteredPoints.length})
+        </h2>
+
+        <Link
+          to="/admin/points/new"
+          className={`${styles.btnPrimaryLarge} ${styles.newBtnSpacing}`}
+        >
+          Novo ponto
+        </Link>
+
         {loading ? (
-          <p style={{ color: "#7a857f" }}>A carregar…</p>
+          <p className={styles.mutedText}>A carregar…</p>
         ) : (
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+          <table className={styles.table}>
             <thead>
-              <tr style={{ background: "#f1efe8", textAlign: "left" }}>
-                <th style={{ padding: "10px 12px" }}>Título</th>
-                <th style={{ padding: "10px 12px" }}>Sala e categoria</th>
-                <th style={{ padding: "10px 12px" }}>Estado</th>
-                <th style={{ padding: "10px 12px" }}>Ações</th>
+              <tr className={styles.tableHeadRow}>
+                <th className={styles.th}>Título</th>
+                <th className={styles.th}>Sala e categoria</th>
+                <th className={styles.th}>Estado</th>
+                <th className={styles.th}>Ações</th>
               </tr>
             </thead>
             <tbody>
               {filteredPoints.map((p) => {
                 const room = rooms[p.room];
                 return (
-                  <tr key={p._id} style={{ borderBottom: "1px solid #e6e2d8" }}>
-                    <td style={{ padding: "12px", fontWeight: 600 }}>{p.title}</td>
-                    <td style={{ padding: "12px", color: "#7a857f" }}>
+                  <tr key={p._id} className={styles.tr}>
+                    <td className={styles.tdTitle}>{p.title}</td>
+                    <td className={styles.tdMuted}>
                       {room ? room.name : p.category}
                     </td>
-                    <td style={{ padding: "12px" }}>
-                      <span style={{ padding: "4px 10px", borderRadius: 999, fontSize: 11, fontWeight: 600, background: p.published ? "#dcebdc" : "#f5e7c8", color: p.published ? "#1f4d3a" : "#8a6d1f" }}>
+                    <td className={styles.td}>
+                      <span
+                        className={
+                          p.published ? styles.badgePublished : styles.badgeDraft
+                        }
+                      >
                         {p.published ? "Publicado" : "Rascunho"}
                       </span>
                     </td>
-                    <td style={{ padding: "12px" }}>
-                      <Link to={`/admin/pontos/${p._id}`} style={{ color: "#1f4d3a", fontWeight: 600, textDecoration: "none" }}>
+                    <td className={styles.td}>
+                      <Link
+                        to={`/admin/pontos/${p._id}`}
+                        className={styles.editLink}
+                      >
                         Editar
                       </Link>
                     </td>
-
                   </tr>
                 );
               })}

@@ -23,9 +23,9 @@ export default function Header() {
       .catch((err) => console.error(err));
   }, []);
 
-  const canAccessAdmin = ["admin", "gestor"].includes(
-    role?.toLowerCase()
-  );
+  const normalizedRole = role?.toLowerCase();
+  const canAccessAdmin = ["admin", "gestor", "utilizador"].includes(normalizedRole);
+  const adminLink = normalizedRole === "utilizador" ? "/admin/points" : "/admin";
 
   const handleLogout = async () => {
     setLoading(true);
@@ -62,7 +62,7 @@ export default function Header() {
         {isLogged ? (
           <>
             {canAccessAdmin && (
-              <Link to="/admin" className={styles.btnAdmin}>
+              <Link to={adminLink} className={styles.btnAdmin}>
                 Painel de administração
               </Link>
             )}

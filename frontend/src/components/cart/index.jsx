@@ -1,6 +1,5 @@
-
-import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Sidebar from '../sidebar';
 import Header from '../Header';
 import styles from './styles.module.scss';
@@ -10,107 +9,50 @@ import { getSessionCredentials } from '../../services/api/visit';
 export default function Cart() {
   const navigate = useNavigate();
 
-  const [products, setProducts] = useState([]);
-  const [cart, setCart] = useState(() =>
-    JSON.parse(localStorage.getItem('shopCart') || '{}')
-  );
-  const [customerName, setCustomerName] = useState('');
-  const [customerEmail, setCustomerEmail] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
+  // Dados do cliente
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+
+  // Método de pagamento ('mbway' ou 'card')
+  const [paymentMethod, setPaymentMethod] = useState('mbway');
+  const [phone, setPhone] = useState('');
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardExpiry, setCardExpiry] = useState('');
+  const [cardCvv, setCardCvv] = useState('');
+
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const cartItems = Object.entries(cart).filter(([, quantity]) => quantity > 0);
-
-  const cartTotal = cartItems.reduce((total, [id, quantity]) => {
-    const product = products.find((item) => item._id === id);
-    return total + (product ? product.price * quantity : 0);
-  }, 0);
-
-  useEffect(() => {
-    localStorage.setItem('shopCart', JSON.stringify(cart));
-  }, [cart]);
-
-  useEffect(() => {
-    apiFetch('/products?limit=100')
-      .then(async (res) => {
-        const result = await res.json();
-
-        if (!res.ok) {
-          throw new Error(result.message || 'Erro ao carregar produtos.');
-        }
-
-        setProducts(result.data || []);
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
-
-  function changeQuantity(product, amount) {
-    setCart((current) => {
-      const next = { ...current };
-      const quantity = (next[product._id] || 0) + amount;
-
-      if (quantity <= 0) {
-        delete next[product._id];
-      } else {
-        next[product._id] = Math.min(quantity, product.stock);
-      }
-
-      return next;
-    });
-  }
-
-  async function submitOrder(event) {
-    event.preventDefault();
-
-    if (!customerName.trim() || !customerEmail.trim()) {
-      setError('Preenche o nome e o email.');
-      return;
-    }
-
-    if (!cartItems.length) {
-      setError('O carrinho está vazio.');
-      return;
-    }
-
-    setSubmitting(true);
+  async function handleCheckout(e) {
+    e.preventDefault();
     setError('');
+    setLoading(true);
+
+    const cart = JSON.parse(localStorage.getItem('shopCart') || '{}');
+
+    // o carrinho é guardado como { idDoProduto: quantidade }
+    const items = Object.entries(cart).map(([product, quantity]) => ({ product, quantity }));
 
     try {
       const { sessionId, token } = await getSessionCredentials();
 
+      // pagamento simulado: os dados de pagamento não são enviados para o servidor
       const res = await apiFetch(`/orders/session/${sessionId}`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-visitor-token': token,
-        },
-        body: JSON.stringify({
-          customerName,
-          customerEmail,
-          items: cartItems.map(([product, quantity]) => ({
-            product,
-            quantity,
-          })),
-        }),
+        headers: { 'Content-Type': 'application/json', 'x-visitor-token': token },
+        body: JSON.stringify({ customerName: name, customerEmail: email, items }),
       });
 
       const result = await res.json();
+      if (!res.ok) throw new Error(result.message || 'Erro ao finalizar compra.');
 
-      if (!res.ok) {
-        throw new Error(result.message || 'Não foi possível fazer o pedido.');
-      }
-
-      setCart({});
+      // Limpa o carrinho após sucesso
       localStorage.removeItem('shopCart');
-
-      alert('Pedido enviado com sucesso! Podes acompanhar o estado na loja.');
-      navigate('/shop');
+      navigate('/orders');
     } catch (err) {
       setError(err.message);
     } finally {
-      setSubmitting(false);
+      setLoading(false);
     }
   }
 
@@ -122,126 +64,144 @@ export default function Cart() {
         <Header />
 
         <div className={styles.content}>
-          <Link to="/shop" className={styles.backLink}>
-            ← Voltar à loja
-          </Link>
+          <div className={styles.sectionHeading}>
+            <div>
+              <h2 className={styles.title}>Finalizar Compra</h2>
+              <p className={styles.subtitle}>
+                Preenche os teus dados e escolhe o método de pagamento.
+              </p>
+            </div>
 
-          <h2 className={styles.title}>O meu carrinho</h2>
-          <p className={styles.subtitle}>
-            Confirma os produtos e os dados para fazer o teu pedido.
-          </p>
+            <button
+              type="button"
+              className={styles.addButton}
+              onClick={() => navigate('../shop')}
+            >
+              Voltar à loja
+            </button>
+          </div>
 
           {error && <p className={styles.error}>{error}</p>}
 
-          {loading && <p>A carregar carrinho...</p>}
+          <div className={styles.productCard}>
+            <div className={styles.productBody}>
+              {/* Dados Pessoais */}
+              <h3 className={styles.productName}>Dados do Cliente</h3>
 
-          {!loading && !cartItems.length && (
-            <p>O carrinho está vazio. <Link to="/shop">Ver produtos</Link></p>
-          )}
+              <form onSubmit={handleCheckout} className={styles.checkoutForm}>
+                <label>
+                  Nome
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="O teu nome completo"
+                  />
+                </label>
 
-          {!loading && cartItems.length > 0 && (
-            <>
-              <section className={styles.cartBox}>
-                {cartItems.map(([id, quantity]) => {
-                  const product = products.find((item) => item._id === id);
+                <label>
+                  Email
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="exemplo@email.com"
+                  />
+                </label>
 
-                  if (!product) return null;
+                <h4 className={styles.paymentTitle}>Método de pagamento</h4>
 
-                  return (
-                    <div className={styles.cartLine} key={id}>
-                      <div>
-                        <strong>{product.name}</strong>
-                        <p>
-                          {Number(product.price).toFixed(2).replace('.', ',')} € / unidade
-                        </p>
-                      </div>
+                <div className={styles.paymentOptions}>
+                  <label className={styles.paymentOptionCard}>
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="mbway"
+                      checked={paymentMethod === 'mbway'}
+                      onChange={() => setPaymentMethod('mbway')}
+                    />
+                    MB WAY
+                  </label>
 
-                      <div className={styles.quantityControls}>
-                        <button
-                          type="button"
-                          onClick={() => changeQuantity(product, -1)}
-                        >
-                          −
-                        </button>
-
-                        <span>{quantity}</span>
-
-                        <button
-                          type="button"
-                          disabled={quantity >= product.stock}
-                          onClick={() => changeQuantity(product, 1)}
-                        >
-                          +
-                        </button>
-
-                        <button
-                          type="button"
-                          className={styles.removeButton}
-                          onClick={() =>
-                            setCart((current) => {
-                              const next = { ...current };
-                              delete next[id];
-                              return next;
-                            })
-                          }
-                        >
-                          Remover
-                        </button>
-                      </div>
-
-                      <strong>
-                        {(product.price * quantity).toFixed(2).replace('.', ',')} €
-                      </strong>
-                    </div>
-                  );
-                })}
-
-                <div className={styles.sectionHeading}>
-                  <h3>Total</h3>
-                  <strong>
-                    {cartTotal.toFixed(2).replace('.', ',')} €
-                  </strong>
+                  <label className={styles.paymentOptionCard}>
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="card"
+                      checked={paymentMethod === 'card'}
+                      onChange={() => setPaymentMethod('card')}
+                    />
+                    Cartão de Crédito
+                  </label>
                 </div>
-              </section>
 
-              <section className={styles.cartBox}>
-                <h3>Dados para levantamento</h3>
+                {paymentMethod === 'mbway' && (
+                  <div className={styles.paymentFields}>
+                    <label>
+                      Número de Telemóvel
+                      <input
+                        type="tel"
+                        required
+                        maxLength={9}
+                        pattern="[9][1236][0-9]{7}"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="912 345 678"
+                      />
+                    </label>
+                  </div>
+                )}
 
-                <form className={styles.checkoutForm} onSubmit={submitOrder}>
-                  <label>
-                    Nome
-                    <input
-                      required
-                      value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
-                    />
-                  </label>
+                {paymentMethod === 'card' && (
+                  <div className={styles.paymentFields}>
+                    <label>
+                      Número do Cartão
+                      <input
+                        type="text"
+                        required
+                        maxLength={19}
+                        value={cardNumber}
+                        onChange={(e) => setCardNumber(e.target.value)}
+                        placeholder="0000 0000 0000 0000"
+                      />
+                    </label>
 
-                  <label>
-                    Email
-                    <input
-                      required
-                      type="email"
-                      value={customerEmail}
-                      onChange={(e) => setCustomerEmail(e.target.value)}
-                    />
-                  </label>
+                    <div className={styles.cardRow}>
+                      <label>
+                        Validade (MM/AA)
+                        <input
+                          type="text"
+                          required
+                          maxLength={5}
+                          value={cardExpiry}
+                          onChange={(e) => setCardExpiry(e.target.value)}
+                          placeholder="12/28"
+                        />
+                      </label>
 
-                  <p>
-                    O pedido será registado para levantamento no museu.
-                  </p>
+                      <label>
+                        CVV
+                        <input
+                          type="text"
+                          required
+                          maxLength={3}
+                          value={cardCvv}
+                          onChange={(e) => setCardCvv(e.target.value)}
+                          placeholder="123"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                )}
 
-                  <button
-                    type="submit"
-                    className={styles.submitBtn}
-                    disabled={submitting}
-                  >
-                    {submitting ? 'A enviar pedido...' : 'Confirmar pedido'}
-                  </button>
-                </form>
-              </section>
-            </>
-          )}
+                <button type="submit" className={styles.submitBtn} disabled={loading}>
+                  {loading ? 'A processar...' : 'Finalizar encomenda'}
+                </button>
+              </form>
+            </div>
+          </div>
         </div>
       </main>
     </div>

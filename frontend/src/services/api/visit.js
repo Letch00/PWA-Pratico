@@ -1,6 +1,9 @@
 
 import { apiFetch } from "./config";
 
+// evita criar duas sessões quando vários componentes pedem uma ao mesmo tempo
+let creating = null;
+
 export function getSession() {
   const saved = localStorage.getItem("visitSession");
   const savedToken = localStorage.getItem("visitSessionToken");
@@ -13,7 +16,9 @@ export function getSession() {
     localStorage.removeItem("visitSession");
   }
 
-  return apiFetch("/visits", { method: "POST" })
+  if (creating) return creating;
+
+  creating = apiFetch("/visits", { method: "POST" })
     .then(async (res) => {
       const result = await res.json();
 
@@ -32,8 +37,16 @@ export function getSession() {
         );
       }
 
+      // avisa as notificações de que há uma sessão nova
+      window.dispatchEvent(new Event("visit-session"));
+
       return result.session._id;
+    })
+    .finally(() => {
+      creating = null;
     });
+
+  return creating;
 }
 
 export async function getSessionCredentials() {

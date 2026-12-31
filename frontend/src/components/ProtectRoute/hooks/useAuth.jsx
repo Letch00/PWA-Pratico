@@ -26,7 +26,7 @@ export const useAuth = () => {
 
                 const allowed =
                     response.auth &&
-                    ["admin", "gestor"].includes(role);
+                    ["admin", "gestor", "utilizador"].includes(role);
 
                 setValidLogin(!!allowed);
             })

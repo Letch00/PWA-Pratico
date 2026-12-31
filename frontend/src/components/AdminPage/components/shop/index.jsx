@@ -109,11 +109,10 @@ export default function ShopAdmin() {
                   <td>{product.stock}</td>
                   <td>
                     <span
-                      className={`${styles.badge} ${
-                        product.published
+                      className={`${styles.badge} ${product.published
                           ? styles.published
                           : styles.draft
-                      }`}
+                        }`}
                     >
                       {product.published ? "Publicado" : "Rascunho"}
                     </span>

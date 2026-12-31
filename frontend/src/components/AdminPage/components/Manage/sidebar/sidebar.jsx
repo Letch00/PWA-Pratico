@@ -3,9 +3,10 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { UsersContext } from "../../../../../contexts/UsersProvider/UsersContext.jsx";
 import "./styles.scss";
 
-// Quem pode ver cada ligação (as que não estão aqui são para todos)
+// Quem pode ver cada ligação (as que não estão aqui são para todos: Pontos, Salas, Percursos, Mensagens)
 const ONLY = {
-  "/admin/museu": ["admin"], // NOVO
+  "/admin": ["admin", "gestor"],
+  "/admin/museu": ["admin"],
   "/admin/users": ["admin"],
   "/admin/shop": ["admin", "gestor"],
   "/admin/satisfacao": ["admin", "gestor"],
@@ -19,7 +20,7 @@ const ROLE_LABEL = {
 
 const NAV = [
   { to: "/admin", label: "Visão geral", icon: "▦" },
-  { to: "/admin/museu", label: "Museu", icon: "⌂" }, // NOVO
+  { to: "/admin/museu", label: "Museu", icon: "⌂" },
   { to: "/admin/points", label: "Pontos de interesse", icon: "◎" },
   { to: "/admin/rooms", label: "Salas", icon: "▢" },
   { to: "/admin/route", label: "Percursos", icon: "↗" },
@@ -107,4 +108,4 @@ export default function SideBar() {
       </div>
     </div>
   );
-} 
+}

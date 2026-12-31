@@ -4,11 +4,12 @@ import Header from '../Header';          // ← Header que já existe
 import styles from './styles.module.scss';
 import { apiFetch } from '../../services/api/config';
 import { getSession } from '../../services/api/visit';
+import { socketAddListener, socketRemoveListener } from '../../socket/socket';
 
 const STATUS = {
-  confirmed: { label: 'Confirmada', plural: 'Confirmadas' },
-  ready: { label: 'Pronta para levantamento', plural: 'Prontas para levantamento' },
-  delivered: { label: 'Entregue', plural: 'Entregues' },
+  confirmed: { label: 'Confirmada' },
+  ready: { label: 'Pronta para levantamento' },
+  delivered: { label: 'Entregue' },
 };
 
 const formatPrice = (value) =>
@@ -53,6 +54,9 @@ export default function Orders() {
 
   useEffect(() => {
     loadOrders();
+
+    socketAddListener('order_status_changed', loadOrders);
+    return () => socketRemoveListener('order_status_changed', loadOrders);
   }, []);
 
   return (
@@ -65,30 +69,16 @@ export default function Orders() {
         <div className={styles.content}>
           <div className={styles.page}>
             <span className={styles.eyebrow}>Loja do museu</span>
-            <h2 className={styles.title}>Encomendas</h2>
+            <h2 className={styles.title}>As minhas encomendas</h2>
             <p className={styles.subtitle}>
-              Consulte as encomendas recentes e o estado de levantamento no museu.
+              As encomendas feitas nesta visita e o respetivo estado de levantamento.
             </p>
 
             {error && <p className={styles.error}>{error}</p>}
 
-            <div className={styles.summary}>
-              {Object.entries(STATUS).map(([key, { plural }]) => (
-                <div
-                  key={key}
-                  className={`${styles.summaryCard} ${styles[key] || ''}`}
-                >
-                  <span>{plural}</span>
-                  <strong>
-                    {orders.filter((order) => order.status === key).length}
-                  </strong>
-                </div>
-              ))}
-            </div>
-
             <section className={styles.panel}>
               <div className={styles.panelHeading}>
-                <h3>Encomendas recentes</h3>
+                <h3>Encomendas desta visita</h3>
                 <button
                   type="button"
                   className={styles.refreshButton}
@@ -111,7 +101,6 @@ export default function Orders() {
                     <thead>
                       <tr>
                         <th>Encomenda</th>
-                        <th>Cliente</th>
                         <th>Data</th>
                         <th>Total</th>
                         <th>Estado</th>
@@ -122,12 +111,6 @@ export default function Orders() {
                         <tr key={order._id}>
                           <td>
                             <strong>#{order._id.slice(-6).toUpperCase()}</strong>
-                          </td>
-                          <td>
-                            {order.customerName ||
-                              order.name ||
-                              order.customer?.name ||
-                              '—'}
                           </td>
                           <td>{formatDate(order.createdAt)}</td>
                           <td>{formatPrice(order.total)}</td>

@@ -32,3 +32,4 @@ export const socketAddListener = (listener = "", callback = () => { }) => {
 export const socketRemoveListener = (listener = "", callback = () => { }) => {
     socket.off(listener, callback)
 };
+export default socket;
