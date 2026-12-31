@@ -52,6 +52,7 @@ const schemas = {
   }, ["session", "overallRating", "clarityRating"]),
   Rating: obj({ username: str, score: { type: "integer", minimum: 1, maximum: 5 }, message: str }, ["username", "score", "message"]),
   SelectRoute: obj({ routeId: str }, ["routeId"]),
+  Message: obj({ text: { type: "string", maxLength: 1000 } }, ["text"]),
   Answer: obj({ answer: { type: "integer", minimum: 0 } }, ["answer"]),
 };
 
@@ -151,6 +152,12 @@ add("get", "/ratings", "Avaliações", "Listar avaliações", { query: pageParam
 add("post", "/ratings", "Avaliações", "Criar avaliação", { body: "Rating", status: 201 });
 add("get", "/ratings/average", "Avaliações", "Média das avaliações");
 add("get", "/ratings/{ratingId}", "Avaliações", "Ver avaliação");
+
+add("get", "/messages/session/{sessionId}", "Chat", "Conversa do visitante", V);
+add("post", "/messages/session/{sessionId}", "Chat", "Visitante envia mensagem", { ...V, body: "Message", status: 201 });
+add("get", "/messages", "Chat", "Listar conversas", { ...AGU, query: pageParams });
+add("get", "/messages/{sessionId}", "Chat", "Ver uma conversa", AGU);
+add("post", "/messages/{sessionId}", "Chat", "Responder ao visitante", { ...AGU, body: "Message", status: 201 });
 
 module.exports = {
   openapi: "3.0.3",

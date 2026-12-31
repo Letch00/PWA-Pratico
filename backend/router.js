@@ -8,11 +8,12 @@ let RouteAPI = require('./server/route');
 let MuseumAPI = require('./server/museum');
 let ProductAPI = require('./server/product');
 let SurveyAPI = require('./server/survey');
-let RatingAPI = require('./server/rating'); 
+let RatingAPI = require('./server/rating');
+let MessageAPI = require('./server/message');
 
 const express = require('express');
 
-function init (io) {
+function init(io) {
     let api = express();
 
     api.use('/auth', AuthAPI());
@@ -26,6 +27,7 @@ function init (io) {
     api.use('/products', ProductAPI(io));
     api.use('/surveys', SurveyAPI());
     api.use('/ratings', RatingAPI());
+    api.use('/messages', MessageAPI(io));
 
     return api;
 }

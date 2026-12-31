@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const path = require('path');
 const socketIo = require("socket.io");
 const config = require('./config');
+const setupSocket = require('./socket');
 const hostname = "127.0.0.1";
 const port = 3000;
 const cors = require("cors");

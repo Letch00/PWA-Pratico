@@ -124,9 +124,8 @@ function OrderRouter(io) {
         });
 
         if (io) {
-          io.emit("admin_notifications", {
+          io.to("staff").emit("admin_notifications", {
             message: "Nova encomenda recebida",
-            key: "Order"
           });
         }
 
@@ -248,7 +247,6 @@ function OrderRouter(io) {
         "ready",
         "delivered"
       ];
-console.log("[order] param io:", !!io, "app io:", !!req.app.get("io"));
 
       if (!validStatus.includes(req.body.status)) {
         return res.status(400).send({
@@ -277,7 +275,7 @@ console.log("[order] param io:", !!io, "app io:", !!req.app.get("io"));
         );
 
         if (io && before.status !== order.status) {
-          io.emit("order_status_changed", {
+          io.to(`session:${order.session}`).emit("order_status_changed", {
             orderId: order._id,
             sessionId: order.session,
             status: order.status,
