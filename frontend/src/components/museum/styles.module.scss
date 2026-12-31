@@ -1,99 +1,185 @@
-
-.pageLayout {
+.museumLayout {
   display: flex;
   min-height: 100vh;
-  background-color: #f7f5f0;
-  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-  color: #1a2e24;
+  background: #f3f0e8;
 }
 
 .mainContent {
   flex: 1;
   padding: 24px 40px 40px;
-  overflow-y: auto;
   min-width: 0;
 }
 
-.content {
-  max-width: 1200px;
+/* ===== CABEÇALHO DA PÁGINA ===== */
+
+.pageHeader {
+  margin: 36px 0 24px;
 }
 
-.title {
-  font-size: 28px;
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.08em;
   font-weight: 700;
-  color: #1a2e24;
-  margin: 12px 0 4px;
+  color: #2e7d5b;
+  text-transform: uppercase;
 }
 
-.breadcrumb {
-  font-size: 11px;
-  color: #89938b;
-  margin: 0 0 34px;
+.pageTitle {
+  font-size: 38px;
+  font-weight: 700;
+  color: #1f2d27;
+  margin: 8px 0 4px;
+  line-height: 1.15;
 }
 
-/* CARTÃO PRINCIPAL */
+.pageSubtitle {
+  font-size: 16px;
+  color: #7a8a82;
+  margin: 0;
+}
+
+/* ===== ESTADOS ===== */
+
+.stateBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 60px 20px;
+  color: #7a8a82;
+  font-size: 15px;
+}
+
+.spinner {
+  width: 38px;
+  height: 38px;
+  border: 4px solid #dce3e1;
+  border-top-color: #2e7d5b;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===== CARTÃO PRINCIPAL ===== */
 
 .card {
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
-  gap: 65px;
+  gap: 56px;
 
   width: 100%;
-  min-height: 405px;
-  padding: 30px 18px;
+  padding: 36px 40px;
 
-  background: #fffefa;
+  background: #fff;
   border-radius: 14px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.025);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .leftColumn,
 .rightColumn {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
-.eyebrow {
-  color: #b49a60;
-  font-size: 14px;
+.eyebrowCard {
+  color: #2e7d5b;
+  font-size: 12px;
   font-weight: 700;
-  margin: 0 0 20px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0 0 16px;
 }
 
 .introTitle {
-  font-size: 24px;
-  font-weight: 400;
+  font-size: 22px;
+  font-weight: 500;
   line-height: 1.4;
-  color: #7b817b;
-  margin: 0 0 34px;
-  max-width: 550px;
+  color: #1f2d27;
+  margin: 0 0 24px;
+  max-width: 560px;
 }
 
-/* SECÇÕES HISTÓRICAS */
+.heroImage {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 24px;
+  background: #eef1ee;
+}
+
+/* ===== GRELHA DE INFORMAÇÕES ===== */
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 16px 0;
+  margin-bottom: 24px;
+  border-top: 1px solid #eef1ee;
+  border-bottom: 1px solid #eef1ee;
+}
+
+.infoItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.infoLabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7a8a82;
+}
+
+.infoValue {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1f2d27;
+  word-break: break-word;
+}
+
+/* ===== SECÇÕES HISTÓRICAS ===== */
 
 .rightColumn {
-  gap: 30px;
-  padding-top: 0;
+  gap: 28px;
 }
 
 .historySection {
-
-  h3 {
+  h4 {
     font-size: 15px;
     font-weight: 700;
-    color: #6b756d;
-    margin: 0 0 3px;
+    color: #1f2d27;
+    margin: 0 0 8px;
   }
 
   p {
     font-size: 14px;
-    line-height: 1.5;
-    color: #777e77;
-    margin: 0 0 3px;
+    line-height: 1.6;
+    color: #5c6b68;
+    margin: 0 0 8px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  strong {
+    color: #2e7d5b;
   }
 }
 
-/* CURIOSIDADE */
+/* ===== CURIOSIDADE ===== */
 
 .factCard {
   display: grid;
@@ -102,19 +188,20 @@
 
   background: #eaf0eb;
   border-radius: 14px;
-  padding: 28px 30px;
+  padding: 28px 32px;
   margin-top: 25px;
 
   h3 {
     font-size: 21px;
-    margin: 10px 0;
-    color: #1a2e24;
+    font-weight: 700;
+    margin: 10px 0 12px;
+    color: #1f2d27;
   }
 
   > div > p {
     font-size: 14px;
     line-height: 1.7;
-    color: #6b7c73;
+    color: #5c6b68;
     margin: 0;
   }
 }
@@ -123,7 +210,7 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.5px;
-  color: #0f766e;
+  color: #2e7d5b;
 }
 
 .factsList {
@@ -135,31 +222,41 @@
   p {
     font-size: 13px;
     line-height: 1.6;
-    color: #6b7c73;
+    color: #5c6b68;
     margin: 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #d6e0d8;
+
+    &:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
 
     strong {
-      color: #0f766e;
+      color: #2e7d5b;
       margin-right: 10px;
     }
   }
 }
 
-/* RESPONSIVE */
+/* ===== RESPONSIVE ===== */
 
 @media (max-width: 1000px) {
-
   .card {
-    gap: 35px;
+    gap: 40px;
+    padding: 32px;
   }
 
+  .infoGrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
 }
 
 @media (max-width: 800px) {
-
   .card {
     grid-template-columns: 1fr;
-    gap: 35px;
+    gap: 32px;
     padding: 28px;
   }
 
@@ -167,13 +264,15 @@
     grid-template-columns: 1fr;
     gap: 20px;
   }
-
 }
 
 @media (max-width: 600px) {
-
   .mainContent {
     padding: 16px 20px;
+  }
+
+  .pageTitle {
+    font-size: 28px;
   }
 
   .card {
@@ -181,15 +280,18 @@
   }
 
   .introTitle {
-    font-size: 21px;
+    font-size: 19px;
+  }
+
+  .heroImage {
+    height: 180px;
   }
 
   .rightColumn {
-    gap: 25px;
+    gap: 22px;
   }
 
   .factCard {
     padding: 22px;
   }
-
 }

@@ -18,7 +18,7 @@ function Stars({ rating }) {
   );
 }
 
-export default function SatisfactionPage() {
+export default function Ratings() {
   const [ratings, setRatings] = useState([]);
   const [stats, setStats] = useState({ total: 0, average: 0 });
   const [loading, setLoading] = useState(true);
@@ -31,6 +31,8 @@ export default function SatisfactionPage() {
 
   const fetchRatingsData = useCallback(() => {
     setLoading(true);
+    setError(null);
+
     Promise.all([
       apiFetch('/ratings?limit=100').then((res) => {
         if (!res.ok) throw new Error('Erro ao carregar as avaliações');
@@ -85,18 +87,19 @@ export default function SatisfactionPage() {
         setClarity(0);
         setMessage('');
         alert('Avaliação enviada!');
-        fetchRatingsData(); // Atualiza a lista e estatísticas imediatamente
+        fetchRatingsData();
       })
       .catch((err) => alert(err.message));
   };
 
   const renderInteractiveStars = (value, setValue) => (
-    <div className={styles.stars}>
+    <div className={styles.starsInteractive}>
       {[1, 2, 3, 4, 5].map((star) => (
         <button
           key={star}
           type="button"
-          className={`${styles.star} ${star <= value ? styles.starFilled : styles.starEmpty}`}
+          aria-label={`${star} estrelas`}
+          className={`${styles.starBtn} ${star <= value ? styles.starFilled : styles.starEmpty}`}
           onClick={() => setValue(star)}
         >
           ★
@@ -106,6 +109,10 @@ export default function SatisfactionPage() {
   );
 
   const fiveStars = ratings.filter((r) => r.score === 5).length;
+  const averageFormatted =
+    typeof stats.average === 'number'
+      ? stats.average.toFixed(1)
+      : stats.average || '0.0';
 
   return (
     <div className={styles.museumLayout}>
@@ -115,16 +122,21 @@ export default function SatisfactionPage() {
         <Header />
 
         <div className={styles.pageHeader}>
+          <span className={styles.eyebrow}>FEEDBACK</span>
           <h2 className={styles.pageTitle}>Satisfação</h2>
-          <p className={styles.pageSubtitle}>Consulte o feedback dos visitantes e deixe a sua avaliação.</p>
+          <p className={styles.pageSubtitle}>
+            Consulte o feedback dos visitantes e deixe a sua avaliação.
+          </p>
         </div>
 
-        {/* Formulário de Avaliação */}
+        {/* ===== FORMULÁRIO DE AVALIAÇÃO ===== */}
         <section className={styles.panel}>
           <h3 className={styles.panelTitle}>Avalia a tua visita</h3>
-          <p>Só podes avaliar depois de concluíres um percurso.</p>
+          <p className={styles.panelHint}>
+            Só podes avaliar depois de concluíres um percurso.
+          </p>
 
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} className={styles.ratingForm}>
             <div className={styles.ratingRow}>
               <span className={styles.ratingLabel}>Classificação global</span>
               {renderInteractiveStars(score, setScore)}
@@ -151,45 +163,64 @@ export default function SatisfactionPage() {
           </form>
         </section>
 
-        {loading && <p>A carregar avaliações...</p>}
-        {error && <p>{error}</p>}
+        {/* ===== ESTADOS ===== */}
+        {loading && (
+          <div className={styles.stateBox}>
+            <div className={styles.spinner} />
+            <p>A carregar avaliações…</p>
+          </div>
+        )}
 
-        {/* Cartões de estatísticas */}
-        <div className={styles.statsGrid}>
-          <div className={styles.statCard}>
-            <span className={styles.statLabel}>Respostas</span>
-            <span className={styles.statValue}>{stats.total}</span>
+        {!loading && error && (
+          <div className={styles.stateBox}>
+            <p>❌ {error}</p>
           </div>
-          <div className={styles.statCard}>
-            <span className={styles.statLabel}>Média global</span>
-            <span className={styles.statValue}>{stats.average} / 5</span>
-          </div>
-          <div className={styles.statCard}>
-            <span className={styles.statLabel}>5 estrelas</span>
-            <span className={styles.statValue}>{fiveStars}</span>
-          </div>
-        </div>
+        )}
 
-        {/* Respostas de satisfação */}
-        <section className={styles.panel}>
-          <h3 className={styles.panelTitle}>Respostas de satisfação</h3>
-          {!loading && !error && ratings.length === 0 && <p>Ainda não há avaliações.</p>}
-          <ul className={styles.feedbackList}>
-            {ratings.map((item) => (
-              <li key={item._id} className={styles.feedbackRow}>
-                <div className={styles.feedbackLeft}>
-                  <span className={styles.feedbackDate}>
-                    {new Date(item.createdAt).toLocaleDateString('pt-PT')}
-                  </span>
-                  <span className={styles.feedbackDot}>·</span>
-                  <Stars rating={item.score} />
-                </div>
-                <div className={styles.feedbackComment}>{item.message}</div>
-                <div className={styles.feedbackSession}>{item.username}</div>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {/* ===== ESTATÍSTICAS ===== */}
+        {!loading && !error && (
+          <div className={styles.statsGrid}>
+            <div className={styles.statCard}>
+              <span className={styles.statLabel}>Respostas</span>
+              <span className={styles.statValue}>{stats.total}</span>
+            </div>
+            <div className={styles.statCard}>
+              <span className={styles.statLabel}>Média global</span>
+              <span className={styles.statValue}>{averageFormatted} / 5</span>
+            </div>
+            <div className={styles.statCard}>
+              <span className={styles.statLabel}>5 estrelas</span>
+              <span className={styles.statValue}>{fiveStars}</span>
+            </div>
+          </div>
+        )}
+
+        {/* ===== RESPOSTAS ===== */}
+        {!loading && !error && (
+          <section className={styles.panel}>
+            <h3 className={styles.panelTitle}>Respostas de satisfação</h3>
+
+            {ratings.length === 0 ? (
+              <p className={styles.emptyText}>Ainda não há avaliações.</p>
+            ) : (
+              <ul className={styles.feedbackList}>
+                {ratings.map((item) => (
+                  <li key={item._id} className={styles.feedbackRow}>
+                    <div className={styles.feedbackLeft}>
+                      <span className={styles.feedbackDate}>
+                        {new Date(item.createdAt).toLocaleDateString('pt-PT')}
+                      </span>
+                      <span className={styles.feedbackDot}>·</span>
+                      <Stars rating={item.score} />
+                    </div>
+                    <div className={styles.feedbackComment}>{item.message}</div>
+                    <div className={styles.feedbackSession}>{item.username}</div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
       </main>
     </div>
   );

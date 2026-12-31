@@ -38,6 +38,7 @@ import Messages from "./components/messages";
 import MessagesAdmin from "./components/AdminPage/components/messages";
 import ChatNotifications from "./components/chatNotifications";
 
+
 const TEAM = ["admin", "gestor", "utilizador"];
 const MANAGERS = ["admin", "gestor"];
 
@@ -60,7 +61,7 @@ function App() {
             children: [
                 // Apenas Admin e Gestor veem o dashboard com indicadores e satisfação
                 { index: true, element: managersOnly(<ManagePage />) },
-                
+
                 // Utilizador PODE aceder para criar e editar em rascunho
                 { path: "points", element: <PointOfInterestAdmin /> },
                 { path: "points/new", element: <PointOfInterestCreate /> },
@@ -82,7 +83,7 @@ function App() {
             path: "/rooms",
             element: <Rooms />,
         },
-                {
+        {
             path: "/rooms/:roomId",
             element: <RoomDetail />,
         },
@@ -104,7 +105,7 @@ function App() {
         },
         {
             path: "/orders",
-            element: <Orders/>
+            element: <Orders />
         },
         {
             path: "/contacts",
@@ -133,20 +134,18 @@ function App() {
         },
         {
             path: "/challenges",
-            element: <Challenges/>
+            element: <Challenges />
         },
         {
             path: "/cart",
-            element: <Cart/>
+            element: <Cart />
         },
-
         {
             path: "/pointsOfInterest",
             element: <PointOfInterest />
         },
         {
             path: "/pointsOfInterest/:pointId",
-
             element: <PointOfInterestDetails />
         }
     ]);

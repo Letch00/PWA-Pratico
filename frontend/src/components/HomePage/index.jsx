@@ -6,15 +6,29 @@ import { Link } from 'react-router-dom';
 
 export default function HomePage() {
   const [museum, setMuseum] = useState(null);
+  const [point, setPoint] = useState(null);
+  const [route, setRoute] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/museum')
-      .then((res) => {
-        if (!res.ok) throw new Error('Erro ao carregar os dados do museu');
-        return res.json();
+    Promise.all([
+      fetch('/api/museum').then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/points?published=true&limit=1').then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/routes?published=true&limit=1').then((r) => (r.ok ? r.json() : null)),
+    ])
+      .then(([museumData, pointsData, routesData]) => {
+        setMuseum(museumData);
+
+        const points = Array.isArray(pointsData)
+          ? pointsData
+          : pointsData?.points || pointsData?.data || [];
+        const routes = Array.isArray(routesData)
+          ? routesData
+          : routesData?.routes || routesData?.data || [];
+
+        setPoint(points[0] || null);
+        setRoute(routes[0] || null);
       })
-      .then((data) => setMuseum(data))
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
   }, []);
@@ -70,6 +84,63 @@ export default function HomePage() {
               <p className={styles.infoValue}>{museum.contacts?.phone || '—'}</p>
             </div>
           </div>
+        )}
+
+        {/* DESTAQUES: 1 ponto + 1 percurso */}
+        {!loading && (point || route) && (
+          <>
+            <div className={styles.sectionLabel}>Em destaque</div>
+            <div className={styles.highlightGrid}>
+              {point && (
+                <Link
+                  to={`/pointsOfInterest/${point._id}`}
+                  className={styles.highlightCard}
+                >
+                  <div
+                    className={styles.highlightImage}
+                    style={
+                      point.image
+                        ? { backgroundImage: `url(${point.image})` }
+                        : undefined
+                    }
+                  />
+                  <div className={styles.highlightBody}>
+                    <span className={styles.cardCategory}>
+                      {point.category || 'Ponto de interesse'}
+                    </span>
+                    <h3 className={styles.cardTitle}>{point.title}</h3>
+                    <p className={styles.cardDesc}>
+                      {point.description?.slice(0, 110) || 'Sem descrição.'}
+                      {point.description?.length > 110 ? '…' : ''}
+                    </p>
+                    <span className={styles.highlightLink}>Ver ponto →</span>
+                  </div>
+                </Link>
+              )}
+
+              {route && (
+                <Link to={`/routes/${route._id}`} className={styles.highlightCard}>
+                  <div className={styles.highlightImageRoute}>
+                    <span className={styles.routeBadge}>Percurso</span>
+                    {route.estimatedMinutes ? (
+                      <span className={styles.routeTime}>
+                        ~{route.estimatedMinutes} min
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className={styles.highlightBody}>
+                    <span className={styles.cardCategory}>Itinerário</span>
+                    <h3 className={styles.cardTitle}>{route.name}</h3>
+                    <p className={styles.cardDesc}>
+                      {route.description?.slice(0, 110) || 'Sem descrição.'}
+                      {route.description?.length > 110 ? '…' : ''}
+                    </p>
+                    <span className={styles.highlightLink}>Ver percurso →</span>
+                  </div>
+                </Link>
+              )}
+            </div>
+          </>
         )}
 
         {/* FEATURES */}

@@ -4,12 +4,14 @@ import Sidebar from '../sidebar';
 import Header from '../Header';
 import styles from './styles.module.scss';
 import { apiFetch } from '../../services/api/config';
+import QrcodeReadRoute from '../qrCodeRead/route';
 
-export default function Percursos() {
+export default function Routes() {
   const [routes, setRoutes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
+  const [showQRCode, setShowQRCode] = useState(false);
 
   useEffect(() => {
     apiFetch('/routes?limit=50')
@@ -29,65 +31,121 @@ export default function Percursos() {
   );
 
   return (
-    <div className={styles.pageLayout}>
+    <div className={styles.museumLayout}>
       <Sidebar />
 
       <main className={styles.mainContent}>
         <Header />
 
-        <div className={styles.content}>
-          <h2 className={styles.title}>Explorar o museu</h2>
-          <p className={styles.subtitle}>
+        <div className={styles.pageHeader}>
+          <span className={styles.eyebrow}>MUSEU</span>
+          <h2 className={styles.pageTitle}>Explorar o museu</h2>
+          <p className={styles.pageSubtitle}>
             Percursos, objetos e histórias à sua espera.
           </p>
+        </div>
 
-          {/* Search */}
-          <div className={styles.searchBar}>
-            <span className={styles.searchIcon}>🔍</span>
+        {/* ===== LEITOR QR ===== */}
+        <div
+          className={styles.filtersBar}
+          style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 12 }}
+        >
+          <div>
+            <h3 style={{ margin: 0 }}>Ler QR do percurso</h3>
+            <p style={{ margin: '4px 0 0', fontSize: 14, color: '#666' }}>
+              Escaneia o código do percurso para o abrires.
+            </p>
+          </div>
+
+          {showQRCode && <QrcodeReadRoute />}
+
+          <button
+            type="button"
+            className={styles.pageButton}
+            onClick={() => setShowQRCode(!showQRCode)}
+          >
+            {showQRCode ? 'Fechar câmara' : 'Abrir câmara para ler QR'}
+          </button>
+        </div>
+
+        {/* ===== FILTROS ===== */}
+        <div className={styles.filtersBar}>
+          <div className={styles.filterGroup} style={{ flex: 1 }}>
+            <label className={styles.filterLabel}>Pesquisar</label>
             <input
+              className={styles.filterInput}
               type="text"
-              placeholder="Pesquisar percursos"
-              className={styles.searchInput}
+              placeholder="Nome do percurso, descrição…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          
-          <Link to="/routes/new" className={styles.cardLink}>+ Criar o meu percurso</Link>
 
-          {loading && <p>A carregar percursos...</p>}
-          {error && <p>{error}</p>}
-          {!loading && !error && filtered.length === 0 && (
+          <Link
+            to="/routes/new"
+            className={styles.pageButton}
+            style={{ textDecoration: 'none' }}
+          >
+            + Criar o meu percurso
+          </Link>
+        </div>
+
+        {loading && (
+          <div className={styles.stateBox}>
+            <div className={styles.spinner} />
+            <p>A carregar percursos…</p>
+          </div>
+        )}
+
+        {!loading && error && (
+          <div className={styles.stateBox}>
+            <p>❌ {error}</p>
+          </div>
+        )}
+
+        {!loading && !error && filtered.length === 0 && (
+          <div className={styles.stateBox}>
             <p>Sem percursos disponíveis.</p>
-          )}
+          </div>
+        )}
 
-          {/* Cards */}
+        {!loading && !error && filtered.length > 0 && (
           <div className={styles.cardsGrid}>
             {filtered.map((route) => (
-              <div key={route._id} className={styles.card}>
-                <div className={styles.imageWrapper}>
-                  {route.points[0]?.image && (
+              <Link
+                key={route._id}
+                to={`/routes/${route._id}`}
+                className={styles.card}
+                style={{ textDecoration: 'none' }}
+              >
+                <div className={styles.cardImageWrap}>
+                  {route.points?.[0]?.image ? (
                     <img
                       src={route.points[0].image}
                       alt={route.name}
                       className={styles.cardImage}
+                      onError={(e) => {
+                        e.target.style.display = 'none';
+                        e.target.parentElement.classList.add(styles.noImage);
+                      }}
                     />
+                  ) : (
+                    <div className={styles.noImagePlaceholder}>Sem imagem</div>
                   )}
                 </div>
 
                 <div className={styles.cardBody}>
+                  <span className={styles.cardCategory}>Percurso</span>
                   <h3 className={styles.cardTitle}>{route.name}</h3>
-                  <p className={styles.cardInfo}>
-                    {route.points.length} pontos · {route.estimatedMinutes} min
+                  <p className={styles.cardDesc}>{route.description}</p>
+                  <p className={styles.routeMeta}>
+                    {route.points?.length ?? 0} pontos · {route.estimatedMinutes} min
                   </p>
-                  <Link to={`/routes/${route._id}`} className={styles.cardLink}>
-                    Ver percurso →
-                  </Link>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
-        </div>
+        )}
       </main>
     </div>
   );

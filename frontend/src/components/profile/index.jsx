@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { UsersContext } from '../../contexts/UsersProvider/UsersContext';
 import Sidebar from '../sidebar';
 import Header from '../Header';
+import Qrcode from '../qrCodeCreate';
 import styles from './styles.module.scss';
 
 export default function ProfilePage() {
@@ -10,9 +11,9 @@ export default function ProfilePage() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [qrUser, setQrUser] = useState({ name: '', password: '' });
 
   useEffect(() => {
-    // Se não estiver autenticado, não faz o pedido à API
     if (!isLogged) {
       setLoading(false);
       return;
@@ -32,6 +33,23 @@ export default function ProfilePage() {
       })
       .then((data) => {
         setUser(data.user);
+
+        try {
+          const saved = sessionStorage.getItem('qrLogin');
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            setQrUser({
+              name: parsed.name || data.user?.username || '',
+              password: parsed.password || '',
+            });
+          } else if (data.user?.username) {
+            setQrUser({ name: data.user.username, password: '' });
+          }
+        } catch {
+          if (data.user?.username) {
+            setQrUser({ name: data.user.username, password: '' });
+          }
+        }
       })
       .catch((err) => {
         setError(err.message);
@@ -93,6 +111,17 @@ export default function ProfilePage() {
                     <span className={styles.fieldLabel}>Telefone</span>
                     <span className={styles.fieldValue}>{user.phoneNumber}</span>
                   </div>
+                </div>
+
+                <div className={styles.qrCodeContainer}>
+                  <h2>Qr code to login</h2>
+                  {qrUser.password ? (
+                    <Qrcode user={qrUser} />
+                  ) : (
+                    <p className={styles.userSub}>
+                      Volta a iniciar sessão para gerar o código QR desta conta.
+                    </p>
+                  )}
                 </div>
 
                 <button className={styles.btnEdit}>Editar perfil</button>

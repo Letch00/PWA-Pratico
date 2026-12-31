@@ -249,3 +249,29 @@
   }
 }
 
+.qrContainer {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.qrBtn {
+  width: 100%;
+  padding: 11px 16px;
+  border: 1px solid #1a3c2e;
+  border-radius: 10px;
+  background: transparent;
+  color: #1a3c2e;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    background: #1a3c2e;
+    color: #e8f0e9;
+  }
+}

@@ -1,143 +1,393 @@
-.pageLayout {
+/* ===== LAYOUT BASE ===== */
+
+.museumLayout {
   display: flex;
   min-height: 100vh;
-  background-color: #f7f5f0;
-  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  color: #1a2e24;
+  background: #f3f0e8;
 }
 
 .mainContent {
   flex: 1;
   padding: 24px 40px 40px;
-  overflow-y: auto;
+  min-width: 0;
 }
 
-.content {
-  max-width: 1200px;
+/* ===== CABEÇALHO ===== */
+
+.pageHeader {
+  margin: 24px 0;
 }
 
-.title {
-  font-size: 28px;
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.08em;
   font-weight: 700;
-  color: #1a2e24;
-  margin: 0 0 6px 0;
+  color: #2e7d5b;
+  text-transform: uppercase;
 }
 
-.subtitle {
-  font-size: 15px;
-  color: #6b7c73;
-  margin: 0 0 24px 0;
+.pageTitle {
+  font-size: 38px;
+  font-weight: 700;
+  color: #1f2d27;
+  margin: 8px 0 4px;
+  line-height: 1.15;
 }
 
-/* Search Bar */
-.searchBar {
-  display: flex;
-  align-items: center;
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 12px 18px;
-  margin-bottom: 28px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
-  gap: 12px;
-}
-
-.searchIcon {
+.pageSubtitle {
   font-size: 16px;
-  opacity: 0.5;
+  color: #7a8a82;
+  margin: 0 0 8px;
 }
 
-.searchInput {
-  border: none;
-  outline: none;
-  width: 100%;
-  font-size: 15px;
-  background: transparent;
-  color: #1a2e24;
+.routeMeta {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2e7d5b;
+  margin: 0;
+}
 
-  &::placeholder {
-    color: #9aa8a0;
+/* ===== FILTROS ===== */
+
+.filtersBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 160px;
+}
+
+.filterLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #7a8a82;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.filterInput {
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 12px;
+  border: 1px solid #dce3e1;
+  border-radius: 8px;
+  background: #fbfcfb;
+  color: #1f2d27;
+
+  &:focus {
+    outline: none;
+    border-color: #2e7d5b;
+    box-shadow: 0 0 0 3px rgba(46, 125, 91, 0.15);
   }
 }
 
-/* Cards Grid */
+/* ===== AÇÕES DO TOPO (RouteDetail) ===== */
+
+.topActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 16px;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1px solid #e6e2d8;
+  background: #fffdf8;
+  color: #1f4d3a;
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: #dcebdc;
+  }
+}
+
+.visitButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1px solid #2e7d5b;
+  background: #fff;
+  color: #2e7d5b;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background: #2e7d5b;
+    color: #fff;
+  }
+}
+
+.visitMessage {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2e7d5b;
+  background: #dcefe5;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+/* ===== ESTADOS ===== */
+
+.stateBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 60px 20px;
+  color: #7a8a82;
+  font-size: 15px;
+}
+
+.spinner {
+  width: 38px;
+  height: 38px;
+  border: 4px solid #dce3e1;
+  border-top-color: #2e7d5b;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===== BOTÃO GENÉRICO ===== */
+
+.pageButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1px solid #e6e2d8;
+  background: #fffdf8;
+  color: #1f4d3a;
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: #dcebdc;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+/* ===== QR CODE ===== */
+
+.qrBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 20px 22px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #dce3e1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  margin-bottom: 24px;
+
+  h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1f2d27;
+    margin: 0;
+  }
+
+  img {
+    border-radius: 8px;
+    background: #fff;
+    padding: 6px;
+    border: 1px solid #eef1ee;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+  }
+
+  a {
+    color: #2e7d5b;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+/* ===== SECÇÃO ===== */
+
+.sectionLabel {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7a8a82;
+  margin: 8px 0 14px;
+}
+
+/* ===== CARDS (partilhado: lista + detalhe) ===== */
+
 .cardsGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 22px;
+  padding-bottom: 32px;
 }
 
 .card {
-  background: #ffffff;
+  background: #fff;
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 
   &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
   }
 }
 
-/* Imagem com tamanho FIXO (importante) */
-.imageWrapper {
-  width: 100%;
-  height: 160px;          // altura fixa
-  overflow: hidden;
-  background: #e8f0e9;
+.cardImageWrap {
+  position: relative;
+  height: 180px;
+  background: #eef1ee;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .cardImage {
   width: 100%;
   height: 100%;
-  object-fit: cover;      // corta a imagem para caber sem distorcer
-  object-position: center;
-  display: block;
+  object-fit: cover;
 }
 
-.cardBody {
-  padding: 16px 18px 20px;
-}
-
-.cardTitle {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1a2e24;
-  margin: 0 0 6px 0;
-  line-height: 1.3;
-}
-
-.cardInfo {
+.noImagePlaceholder,
+.noImage {
+  color: #8a9a92;
   font-size: 13px;
-  color: #6b7c73;
-  margin: 0 0 12px 0;
+  font-weight: 500;
 }
 
-.cardLink {
-  font-size: 14px;
-  font-weight: 500;
-  color: #0f766e;
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: underline;
+.noImage {
+  &::after {
+    content: 'Sem imagem';
+    display: block;
   }
 }
 
-/* Responsive */
-@media (max-width: 1100px) {
-  .cardsGrid {
-    grid-template-columns: repeat(2, 1fr);
+.pointIndex {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #2e7d5b;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.cardBody {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.cardCategory {
+  font-size: 12px;
+  font-weight: 700;
+  color: #2e7d5b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.cardTitle {
+  font-size: 19px;
+  font-weight: 700;
+  color: #1f2d27;
+  margin: 0;
+}
+
+.cardDesc {
+  font-size: 14px;
+  color: #5c6b68;
+  line-height: 1.5;
+  margin: 0;
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 800px) {
+  .pageTitle {
+    font-size: 28px;
   }
 }
 
 @media (max-width: 600px) {
+  .mainContent {
+    padding: 16px 20px;
+  }
+
+  .pageTitle {
+    font-size: 24px;
+  }
+
   .cardsGrid {
     grid-template-columns: 1fr;
   }
 
-  .mainContent {
-    padding: 16px 20px;
+  .qrBlock {
+    padding: 16px;
   }
 }

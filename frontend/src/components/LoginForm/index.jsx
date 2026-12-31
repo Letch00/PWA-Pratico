@@ -1,36 +1,45 @@
 import React, { useState, useEffect, useContext } from "react";
 import { Link, Navigate } from "react-router-dom";
+import isEmpty from "lodash/isEmpty";
 import { UsersContext } from "../../contexts/UsersProvider/UsersContext";
+import QrRead from "../qrCodeRead/user";
 import styles from "./styles.module.scss";
 
-const Login = () => {
+const Login = ({ data }) => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isLogged, setLogged] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [museumName, setMuseumName] = useState("Casa da Memória");
+  const [showQRCode, setQrCode] = useState(false);
+  const [dataQrCode, setDataQrCode] = useState({});
   const { refreshUser } = useContext(UsersContext);
 
   useEffect(() => {
     fetch("/api/museum")
       .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.name) {
-          setMuseumName(data.name);
+      .then((museum) => {
+        if (museum?.name) {
+          setMuseumName(museum.name);
         }
       })
       .catch((err) => console.error(err));
   }, []);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const authenticate = (credentials) => {
     setErrorMessage("");
 
-    fetch("/api/auth/login", {
+    const body = {
+      username: credentials.username || credentials.name,
+      password: credentials.password,
+      ...(credentials.isQrCode ? { isQrCode: true } : {}),
+    };
+
+    return fetch("/api/auth/login", {
       headers: { "Content-Type": "application/json" },
       method: "POST",
       credentials: "include",
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify(body),
     })
       .then(async (r) => {
         const text = await r.text();
@@ -48,6 +57,13 @@ const Login = () => {
       })
       .then(async (response) => {
         if (response.auth) {
+          sessionStorage.setItem(
+            "qrLogin",
+            JSON.stringify({
+              name: body.username,
+              password: body.password,
+            })
+          );
           await refreshUser();
           setLogged(true);
         }
@@ -56,6 +72,19 @@ const Login = () => {
         setErrorMessage(error.message);
       });
   };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    authenticate({ username, password });
+  };
+
+  useEffect(() => {
+    const payload = !isEmpty(dataQrCode) ? dataQrCode : data;
+    if (!isEmpty(payload)) {
+      authenticate(payload);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataQrCode, data]);
 
   if (isLogged) {
     return <Navigate to="/" />;
@@ -122,6 +151,17 @@ const Login = () => {
               Entrar
             </button>
           </form>
+
+          <div className={styles.qrContainer}>
+            {showQRCode && <QrRead setDataLogin={setDataQrCode} />}
+            <button
+              type="button"
+              className={styles.qrBtn}
+              onClick={() => setQrCode(!showQRCode)}
+            >
+              Login with Qr Code
+            </button>
+          </div>
 
           <div className={styles.registerBox}>
             <span>Ainda não tens conta?</span>

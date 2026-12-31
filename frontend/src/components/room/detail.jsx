@@ -93,9 +93,9 @@ export default function RoomDetails() {
         return String(pointRoom) === String(room?._id);
     });
 
-const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(
-    `${window.location.origin}/rooms/${roomId}`
-)}`;
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(
+        `${window.location.origin}/rooms/${roomId}`
+    )}`;
 
     return (
         <div className={styles.pageLayout}>
