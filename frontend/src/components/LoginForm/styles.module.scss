@@ -3,9 +3,9 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background-color: #f7f5f0;
+  background-color: var(--f-f7f5f0, #f7f5f0);
   font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-  color: #1a2e24;
+  color: var(--t-1a2e24, #1a2e24);
   padding: 24px 20px;
 }
 
@@ -17,7 +17,7 @@
   width: 100%;
   max-width: 920px;
   min-height: 500px;
-  background: #fffefa;
+  background: var(--f-fffefa, #fffefa);
   border-radius: 14px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.025);
   overflow: hidden;
@@ -57,7 +57,7 @@
   padding: 24px 0;
 
   .eyebrow {
-    color: #b49a60;
+    color: var(--t-b49a60, #b49a60);
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 1.2px;
@@ -101,13 +101,13 @@
   .title {
     font-size: 28px;
     font-weight: 700;
-    color: #1a2e24;
+    color: var(--t-1a2e24, #1a2e24);
     margin: 0 0 6px;
   }
 
   .subtitle {
     font-size: 13px;
-    color: #89938b;
+    color: var(--t-89938b, #89938b);
     margin: 0;
   }
 }
@@ -126,28 +126,28 @@
   label {
     font-size: 13px;
     font-weight: 600;
-    color: #1a2e24;
+    color: var(--t-1a2e24, #1a2e24);
   }
 
   input {
     width: 100%;
     padding: 12px 14px;
-    border: 1px solid #d5ddd7;
+    border: 1px solid var(--b-d5ddd7, #d5ddd7);
     border-radius: 10px;
     font-size: 14px;
     font-family: inherit;
-    color: #1a2e24;
-    background-color: #f7f5f0;
+    color: var(--t-1a2e24, #1a2e24);
+    background-color: var(--f-f7f5f0, #f7f5f0);
     transition: all 0.2s ease;
 
     &::placeholder {
-      color: #89938b;
+      color: var(--t-89938b, #89938b);
     }
 
     &:focus {
       outline: none;
       border-color: #0f766e;
-      background-color: #fffefa;
+      background-color: var(--f-fffefa, #fffefa);
       box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
     }
   }
@@ -161,13 +161,13 @@
 
 .link {
   font-size: 12.5px;
-  color: #0f766e;
+  color: var(--t-0f766e, #0f766e);
   text-decoration: none;
   font-weight: 600;
   transition: color 0.2s ease;
 
   &:hover {
-    color: #1a3c2e;
+    color: var(--t-1a3c2e, #1a3c2e);
     text-decoration: underline;
   }
 }
@@ -196,7 +196,7 @@
 .registerBox {
   margin-top: 26px;
   padding: 16px 20px;
-  background: #eaf0eb;
+  background: var(--f-eaf0eb, #eaf0eb);
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -205,7 +205,7 @@
 
   span {
     font-size: 13px;
-    color: #6b7c73;
+    color: var(--t-6b7c73, #6b7c73);
   }
 }
 
@@ -263,7 +263,7 @@
   border: 1px solid #1a3c2e;
   border-radius: 10px;
   background: transparent;
-  color: #1a3c2e;
+  color: var(--t-1a3c2e, #1a3c2e);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;

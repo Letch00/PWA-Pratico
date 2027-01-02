@@ -21,7 +21,7 @@
   font-size: 13px;
 
   thead tr {
-    background: #f1efe8;
+    background: var(--f-f1efe8, #f1efe8);
     text-align: left;
   }
 
@@ -31,7 +31,7 @@
   }
 
   tbody tr {
-    border-bottom: 1px solid #e6e2d8;
+    border-bottom: 1px solid var(--b-e6e2d8, #e6e2d8);
   }
 }
 
@@ -47,34 +47,34 @@
 }
 
 .published {
-  background: #dcebdc;
-  color: #1f4d3a;
+  background: var(--f-dcebdc, #dcebdc);
+  color: var(--t-1f4d3a, #1f4d3a);
 }
 
 .draft {
-  background: #f5e7c8;
-  color: #8a6d1f;
+  background: var(--f-f5e7c8, #f5e7c8);
+  color: var(--t-8a6d1f, #8a6d1f);
 }
 
 .editLink {
-  color: #1f4d3a;
+  color: var(--t-1f4d3a, #1f4d3a);
   font-weight: 600;
   text-decoration: none;
 }
 
 .mutedSmall {
-  color: #7a857f;
+  color: var(--t-7a857f, #7a857f);
 }
 
 .select {
   padding: 6px 8px;
   border-radius: 8px;
-  border: 1px solid #e6e2d8;
-  background: #f1efe8;
+  border: 1px solid var(--b-e6e2d8, #e6e2d8);
+  background: var(--f-f1efe8, #f1efe8);
 }
 
 .empty {
   padding: 20px;
   text-align: center;
-  color: #7a857f;
+  color: var(--t-7a857f, #7a857f);
 }

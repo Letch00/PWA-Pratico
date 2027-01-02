@@ -1,9 +1,9 @@
 .pageLayout {
   display: flex;
   min-height: 100vh;
-  background-color: #f7f5f0;
+  background-color: var(--f-f7f5f0, #f7f5f0);
   font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  color: #1a2e24;
+  color: var(--t-1a2e24, #1a2e24);
 }
 
 .mainContent {
@@ -19,13 +19,13 @@
 .title {
   font-size: 28px;
   font-weight: 700;
-  color: #1a2e24;
+  color: var(--t-1a2e24, #1a2e24);
   margin: 0 0 6px 0;
 }
 
 .subtitle {
   font-size: 15px;
-  color: #6b7c73;
+  color: var(--t-6b7c73, #6b7c73);
   margin: 0 0 28px 0;
 }
 
@@ -38,7 +38,7 @@
 }
 
 .productCard {
-  background: #ffffff;
+  background: var(--f-ffffff, #ffffff);
   border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
@@ -55,7 +55,7 @@
   width: 100%;
   height: 140px;
   overflow: hidden;
-  background: #e8f0e9;
+  background: var(--f-e8f0e9, #e8f0e9);
 }
 
 .productImage {
@@ -73,20 +73,20 @@
 .productName {
   font-size: 16px;
   font-weight: 600;
-  color: #1a2e24;
+  color: var(--t-1a2e24, #1a2e24);
   margin: 0 0 6px 0;
 }
 
 .productPrice {
   font-size: 15px;
   font-weight: 500;
-  color: #0f766e;
+  color: var(--t-0f766e, #0f766e);
   margin: 0;
 }
 
 /* ========== AVALIAÇÃO ========== */
 .ratingBox {
-  background: #ffffff;
+  background: var(--f-ffffff, #ffffff);
   border-radius: 14px;
   padding: 28px 32px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
@@ -95,7 +95,7 @@
 .ratingTitle {
   font-size: 18px;
   font-weight: 600;
-  color: #1a2e24;
+  color: var(--t-1a2e24, #1a2e24);
   margin: 0 0 20px 0;
 }
 
@@ -108,7 +108,7 @@
 
 .ratingLabel {
   font-size: 15px;
-  color: #c4a35a;
+  color: var(--t-c4a35a, #c4a35a);
   min-width: 160px;
 }
 
@@ -128,11 +128,11 @@
   transition: color 0.15s ease;
 
   &.filled {
-    color: #c4a35a;
+    color: var(--t-c4a35a, #c4a35a);
   }
 
   &:hover {
-    color: #c4a35a;
+    color: var(--t-c4a35a, #c4a35a);
   }
 }
 
@@ -146,12 +146,12 @@
 .commentInput {
   flex: 1;
   border: none;
-  background: #f5f3ee;
+  background: var(--f-f5f3ee, #f5f3ee);
   border-radius: 10px;
   padding: 14px 18px;
   font-size: 15px;
   outline: none;
-  color: #1a2e24;
+  color: var(--t-1a2e24, #1a2e24);
 
   &::placeholder {
     color: #9aa8a0;
@@ -197,8 +197,8 @@
   padding: 12px 16px;
   margin: 12px 0;
   border-radius: 8px;
-  color: #8b2525;
-  background: #fdecec;
+  color: var(--t-8b2525, #8b2525);
+  background: var(--f-fdecec, #fdecec);
 }
 
 .addButton {
@@ -223,7 +223,7 @@
   margin: 28px 0;
   padding: 24px;
   border-radius: 14px;
-  background: #fff;
+  background: var(--f-fff, #fff);
   box-shadow: 0 2px 10px rgba(0,0,0,.04);
 }
 
@@ -240,7 +240,7 @@
   align-items: center;
   gap: 16px;
   padding: 13px 0;
-  border-bottom: 1px solid #edf0ec;
+  border-bottom: 1px solid var(--b-edf0ec, #edf0ec);
 }
 
 .quantityControls {
@@ -250,10 +250,10 @@
 }
 
 .quantityControls button {
-  border: 1px solid #d8e0da;
+  border: 1px solid var(--b-d8e0da, #d8e0da);
   border-radius: 6px;
   padding: 5px 9px;
-  background: #f7f9f6;
+  background: var(--f-f7f9f6, #f7f9f6);
   cursor: pointer;
 }
 
@@ -263,7 +263,7 @@
 }
 
 .removeButton {
-  color: #a52e2e;
+  color: var(--t-a52e2e, #a52e2e);
 }
 
 .checkoutForm {
@@ -272,7 +272,7 @@
   max-width: 460px;
   margin-top: 22px;
   padding-top: 20px;
-  border-top: 1px solid #e8ece8;
+  border-top: 1px solid var(--b-e8ece8, #e8ece8);
 }
 
 .checkoutForm label {
@@ -283,31 +283,31 @@
 .checkoutForm input {
   width: 100%;
   padding: 11px 12px;
-  border: 1px solid #dce3dd;
+  border: 1px solid var(--b-dce3dd, #dce3dd);
   border-radius: 8px;
 }
 
 .cancelBtn,
 .refreshButton {
-  border: 1px solid #dce3dd;
+  border: 1px solid var(--b-dce3dd, #dce3dd);
   border-radius: 9px;
   padding: 11px 16px;
-  background: #f6f7f4;
+  background: var(--f-f6f7f4, #f6f7f4);
   cursor: pointer;
 }
 
 .orderCard {
   margin-top: 14px;
   padding: 16px;
-  border: 1px solid #e8ece8;
+  border: 1px solid var(--b-e8ece8, #e8ece8);
   border-radius: 10px;
 }
 
 .orderStatus {
   padding: 5px 10px;
   border-radius: 20px;
-  background: #e7f1e9;
-  color: #245c3b;
+  background: var(--f-e7f1e9, #e7f1e9);
+  color: var(--t-245c3b, #245c3b);
   font-size: 13px;
 }
 

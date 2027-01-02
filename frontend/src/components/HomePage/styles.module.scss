@@ -1,7 +1,7 @@
 .museumLayout {
   display: flex;
   min-height: 100vh;
-  background: #f3f0e8;
+  background: var(--f-f3f0e8, #f3f0e8);
 }
 
 .mainContent {
@@ -19,21 +19,21 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   font-weight: 700;
-  color: #2e7d5b;
+  color: var(--t-2e7d5b, #2e7d5b);
   text-transform: uppercase;
 }
 
 .pageTitle {
   font-size: 38px;
   font-weight: 700;
-  color: #1f2d27;
+  color: var(--t-1f2d27, #1f2d27);
   margin: 8px 0 4px;
   line-height: 1.15;
 }
 
 .pageSubtitle {
   font-size: 16px;
-  color: #7a8a82;
+  color: var(--t-7a8a82, #7a8a82);
   margin: 0;
   max-width: 620px;
   line-height: 1.5;
@@ -109,7 +109,7 @@
 }
 
 .infoCard {
-  background: #ffffff;
+  background: var(--f-ffffff, #ffffff);
   border-radius: 14px;
   padding: 20px 22px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
@@ -119,7 +119,7 @@
   display: block;
   font-size: 12px;
   font-weight: 700;
-  color: #2e7d5b;
+  color: var(--t-2e7d5b, #2e7d5b);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: 8px;
@@ -127,7 +127,7 @@
 
 .infoValue {
   font-size: 15px;
-  color: #1f2d27;
+  color: var(--t-1f2d27, #1f2d27);
   margin: 0 0 2px;
   line-height: 1.45;
 }
@@ -137,7 +137,7 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #2e7d5b;
+  color: var(--t-2e7d5b, #2e7d5b);
   text-transform: uppercase;
   margin-bottom: 14px;
 }
@@ -150,7 +150,7 @@
 }
 
 .card {
-  background: #ffffff;
+  background: var(--f-ffffff, #ffffff);
   border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
@@ -176,7 +176,7 @@
 .cardCategory {
   font-size: 12px;
   font-weight: 700;
-  color: #2e7d5b;
+  color: var(--t-2e7d5b, #2e7d5b);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -184,13 +184,13 @@
 .cardTitle {
   font-size: 19px;
   font-weight: 700;
-  color: #1f2d27;
+  color: var(--t-1f2d27, #1f2d27);
   margin: 0;
 }
 
 .cardDesc {
   font-size: 14px;
-  color: #5c6b68;
+  color: var(--t-5c6b68, #5c6b68);
   line-height: 1.5;
   margin: 0;
 }
@@ -232,7 +232,7 @@
 .highlightCard {
   display: flex;
   flex-direction: column;
-  background: #fffefa;
+  background: var(--f-fffefa, #fffefa);
   border-radius: 14px;
   overflow: hidden;
   text-decoration: none;
@@ -248,7 +248,7 @@
 
 .highlightImage {
   height: 140px;
-  background: #d5ddd7 center/cover no-repeat;
+  background: var(--f-d5ddd7, #d5ddd7) center/cover no-repeat;
 }
 
 .highlightImageRoute {
@@ -284,11 +284,15 @@
   margin-top: 10px;
   font-size: 13px;
   font-weight: 600;
-  color: #0f766e;
+  color: var(--t-0f766e, #0f766e);
 }
 
 @media (max-width: 700px) {
   .highlightGrid {
     grid-template-columns: 1fr;
   }
+}
+button.btnStart {
+  border: 0;
+  cursor: pointer;
 }

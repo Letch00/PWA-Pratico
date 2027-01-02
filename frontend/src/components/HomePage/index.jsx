@@ -2,13 +2,27 @@ import React, { useState, useEffect } from 'react';
 import Sidebar from '../sidebar';
 import Header from '../Header';
 import styles from './styles.module.scss';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { getSession } from '../../services/api/visit';
 
 export default function HomePage() {
   const [museum, setMuseum] = useState(null);
   const [point, setPoint] = useState(null);
   const [route, setRoute] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  const navigate = useNavigate();
+
+  // cria a sessão de visitante (sem conta) e só depois abre os percursos
+  const startVisit = async () => {
+    try {
+      await getSession();
+      navigate('/routes');
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
 
   useEffect(() => {
     Promise.all([
@@ -66,9 +80,9 @@ export default function HomePage() {
           <p className={styles.heroDesc}>
             Histórias, objetos e pessoas que nos ligam.
           </p>
-          <Link to="/routes" className={styles.btnStart}>
+          <button type="button" onClick={startVisit} className={styles.btnStart}>
             Começar visita →
-          </Link>
+          </button>
         </div>
 
         {/* INFO */}

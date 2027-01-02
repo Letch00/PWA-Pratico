@@ -1,6 +1,7 @@
 import React, { useContext, useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { UsersContext } from "../../contexts/UsersProvider/UsersContext";
+import ThemeToggle from "../ThemeToggle";
 import styles from "./styles.module.scss";
 
 export default function Header() {
@@ -24,7 +25,7 @@ export default function Header() {
   }, []);
 
   const normalizedRole = role?.toLowerCase();
-  const canAccessAdmin = ["admin", "gestor", "utilizador"].includes(normalizedRole);
+  const canAccessAdmin = ["admin", "gestor"].includes(normalizedRole);
   const adminLink = normalizedRole === "utilizador" ? "/admin/points" : "/admin";
 
   const handleLogout = async () => {
@@ -58,6 +59,8 @@ export default function Header() {
         <span className={styles.subtitle}>
           Guia digital do museu
         </span>
+
+        <ThemeToggle />
 
         {isLogged ? (
           <>

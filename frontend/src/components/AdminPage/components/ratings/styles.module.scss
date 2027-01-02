@@ -1,8 +1,8 @@
 .ratingsAdmin {
   padding: 30px;
   min-height: 100vh;
-  background: #f4f1ea;
-  color: #26352d;
+  background: var(--f-f4f1ea, #f4f1ea);
+  color: var(--t-26352d, #26352d);
 
   .ratingsHeader {
     display: flex;
@@ -18,7 +18,7 @@
     }
 
     p {
-      color: #777;
+      color: var(--t-777, #777);
       margin-top: 8px;
     }
   }
@@ -52,7 +52,7 @@
   .ratingStat {
     flex: 1;
     min-width: 180px;
-    background: #fffdf8;
+    background: var(--f-fffdf8, #fffdf8);
     border-radius: 12px;
     padding: 20px;
     display: flex;
@@ -60,18 +60,18 @@
     gap: 8px;
 
     span {
-      color: #777;
+      color: var(--t-777, #777);
       font-size: 13px;
     }
 
     strong {
       font-size: 27px;
-      color: #1f4d3a;
+      color: var(--t-1f4d3a, #1f4d3a);
     }
   }
 
   .ratingsTableContainer {
-    background: #fffdf8;
+    background: var(--f-fffdf8, #fffdf8);
     border-radius: 12px;
     padding: 20px;
     overflow-x: auto;
@@ -85,13 +85,13 @@
     th {
       padding: 14px 12px;
       white-space: nowrap;
-      border-bottom: 2px solid #e5e1d8;
-      color: #26352d;
+      border-bottom: 2px solid var(--b-e5e1d8, #e5e1d8);
+      color: var(--t-26352d, #26352d);
     }
 
     td {
       padding: 15px 12px;
-      border-bottom: 1px solid #eee;
+      border-bottom: 1px solid var(--b-eee, #eee);
       vertical-align: middle;
       white-space: nowrap;
     }
@@ -102,7 +102,7 @@
   }
 
   .ratingStars {
-    color: #c49b42;
+    color: var(--t-c49b42, #c49b42);
     font-size: 17px;
     letter-spacing: 1px;
   }
@@ -114,7 +114,7 @@
   .ratingNumber {
     margin-left: 7px;
     font-size: 13px;
-    color: #777;
+    color: var(--t-777, #777);
   }
 
   .ratingComment {
@@ -144,17 +144,17 @@
   }
 
   .ratingsError {
-    color: #b42318;
-    background: #fce8e6;
+    color: var(--t-b42318, #b42318);
+    background: var(--f-fce8e6, #fce8e6);
     padding: 12px 15px;
     border-radius: 8px;
   }
 
   .ratingsEmpty {
-    background: #fffdf8;
+    background: var(--f-fffdf8, #fffdf8);
     padding: 25px;
     border-radius: 12px;
-    color: #777;
+    color: var(--t-777, #777);
   }
 }
 

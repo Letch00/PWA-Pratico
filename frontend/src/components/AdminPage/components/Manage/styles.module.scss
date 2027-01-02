@@ -5,9 +5,9 @@
 
   body {
     margin: 0;
-    background-color: #f6f4ef;
+    background-color: var(--f-f6f4ef, #f6f4ef);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    color: #1c2420;
+    color: var(--t-1c2420, #1c2420);
   }
 
   .db-layout {
@@ -102,7 +102,7 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    background-color: #f6f4ef;
+    background-color: var(--f-f6f4ef, #f6f4ef);
     min-width: 0;
   }
 
@@ -111,13 +111,13 @@
     padding: 0 3rem;
     display: flex;
     align-items: center;
-    border-bottom: 1px solid #e8e5de;
-    background-color: #f6f4ef;
+    border-bottom: 1px solid var(--b-e8e5de, #e8e5de);
+    background-color: var(--f-f6f4ef, #f6f4ef);
 
     .db-topbar-title {
       font-size: 1.25rem;
       font-weight: 600;
-      color: #1c2420;
+      color: var(--t-1c2420, #1c2420);
     }
   }
 
@@ -138,7 +138,7 @@
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: #6b726e;
+      color: var(--t-6b726e, #6b726e);
       margin: 0 0 0.5rem 0;
     }
 
@@ -146,7 +146,7 @@
       font-size: 2.5rem;
       font-weight: 700;
       margin: 0 0 0.45rem 0;
-      color: #161d1a;
+      color: var(--t-161d1a, #161d1a);
       display: flex;
       align-items: center;
       gap: 0.5rem;
@@ -154,7 +154,7 @@
 
     > .db-muted {
       font-size: 1.08rem;
-      color: #7c827e;
+      color: var(--t-7c827e, #7c827e);
       margin: 0 0 2.25rem 0;
     }
   }
@@ -176,7 +176,7 @@
   }
 
   .db-box {
-    background: #ffffff;
+    background: var(--f-ffffff, #ffffff);
     border-radius: 18px;
     padding: 2rem 2.15rem;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.025);
@@ -188,20 +188,20 @@
     .db-muted {
       font-size: 0.98rem;
       font-weight: 500;
-      color: #828884;
+      color: var(--t-828884, #828884);
     }
 
     strong {
       font-size: 2.65rem;
       font-weight: 700;
-      color: #161d1a;
+      color: var(--t-161d1a, #161d1a);
       margin: 0.7rem 0 0.5rem 0;
       line-height: 1.1;
     }
 
     small {
       font-size: 0.92rem;
-      color: #65766c;
+      color: var(--t-65766c, #65766c);
       font-weight: 500;
     }
   }
@@ -223,7 +223,7 @@
       h2 {
         font-size: 1.4rem;
         font-weight: 600;
-        color: #1c2420;
+        color: var(--t-1c2420, #1c2420);
         margin: 0 0 1.85rem 0;
       }
     }
@@ -257,12 +257,12 @@
 
     .db-bar {
       width: 100%;
-      background-color: #dce7dd;
+      background-color: var(--f-dce7dd, #dce7dd);
       border-radius: 8px 8px 4px 4px;
       transition: height 0.3s ease, background-color 0.2s ease;
 
       &:hover {
-        background-color: #c2d6c4;
+        background-color: var(--f-c2d6c4, #c2d6c4);
       }
     }
 
@@ -284,7 +284,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 1.35rem 0;
-      border-bottom: 1px solid #f0eee9;
+      border-bottom: 1px solid var(--b-f0eee9, #f0eee9);
       gap: 1rem;
 
       &:first-child {
@@ -299,7 +299,7 @@
       strong {
         font-size: 1.08rem;
         font-weight: 600;
-        color: #1f2622;
+        color: var(--t-1f2622, #1f2622);
         margin: 0;
       }
 
@@ -311,11 +311,11 @@
         white-space: nowrap;
 
         .db-muted {
-          color: #939894;
+          color: var(--t-939894, #939894);
         }
 
         .db-who {
-          color: #6b726e;
+          color: var(--t-6b726e, #6b726e);
           font-weight: 500;
           min-width: 105px;
           text-align: right;

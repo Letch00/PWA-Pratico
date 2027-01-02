@@ -2,7 +2,7 @@
 .challengeSection {
     margin-top: 30px;
     padding-top: 25px;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid var(--b-e5e7eb, #e5e7eb);
 }
 
 .challengeHeader {
@@ -14,19 +14,19 @@
 
     h2 {
         font-size: 24px;
-        color: #202633;
+        color: var(--t-202633, #202633);
         margin: 8px 0;
     }
 
     p {
-        color: #777f8d;
+        color: var(--t-777f8d, #777f8d);
         margin: 0;
         font-size: 14px;
     }
 }
 
 .challengeEyebrow {
-    color: #8b6a36;
+    color: var(--t-8b6a36, #8b6a36);
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 1.5px;
@@ -37,8 +37,8 @@
     align-items: center;
     gap: 10px;
     padding: 12px 18px;
-    background: #fff8e9;
-    border: 1px solid #f1dfb8;
+    background: var(--f-fff8e9, #fff8e9);
+    border: 1px solid var(--b-f1dfb8, #f1dfb8);
     border-radius: 12px;
 
     span {
@@ -51,12 +51,12 @@
     }
 
     strong {
-        color: #8b6425;
+        color: var(--t-8b6425, #8b6425);
         font-size: 20px;
     }
 
     small {
-        color: #927d5a;
+        color: var(--t-927d5a, #927d5a);
         font-size: 11px;
     }
 }
@@ -69,8 +69,8 @@
 
 .challengeCard {
     padding: 24px;
-    background: #fff;
-    border: 1px solid #e5e7eb;
+    background: var(--f-fff, #fff);
+    border: 1px solid var(--b-e5e7eb, #e5e7eb);
     border-radius: 15px;
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
 }
@@ -84,8 +84,8 @@
 }
 
 .challengeNumber {
-    background: #f0eee9;
-    color: #80643b;
+    background: var(--f-f0eee9, #f0eee9);
+    color: var(--t-80643b, #80643b);
     padding: 7px 12px;
     border-radius: 6px;
     font-size: 11px;
@@ -94,8 +94,8 @@
 }
 
 .challengePoints {
-    color: #a07830;
-    background: #fff8e9;
+    color: var(--t-a07830, #a07830);
+    background: var(--f-fff8e9, #fff8e9);
     padding: 7px 12px;
     border-radius: 20px;
     font-size: 12px;
@@ -104,7 +104,7 @@
 
 .challengePoint {
     display: block;
-    color: #858b96;
+    color: var(--t-858b96, #858b96);
     font-size: 12px;
     margin-bottom: 10px;
 }
@@ -112,7 +112,7 @@
 .challengeQuestion {
     font-size: 19px;
     line-height: 1.5;
-    color: #252b36;
+    color: var(--t-252b36, #252b36);
     margin: 0 0 22px;
 }
 
@@ -129,17 +129,17 @@
     width: 100%;
     padding: 13px 15px;
     text-align: left;
-    background: #fff;
-    border: 1px solid #e0e4ea;
+    background: var(--f-fff, #fff);
+    border: 1px solid var(--b-e0e4ea, #e0e4ea);
     border-radius: 9px;
-    color: #404856;
+    color: var(--t-404856, #404856);
     font-size: 14px;
     cursor: pointer;
     transition: 0.2s ease;
 
     &:hover:not(:disabled) {
         border-color: #9a7a4c;
-        background: #faf8f4;
+        background: var(--f-faf8f4, #faf8f4);
         transform: translateX(3px);
     }
 
@@ -156,8 +156,8 @@
     width: 29px;
     height: 29px;
     border-radius: 7px;
-    background: #f0f1f4;
-    color: #606978;
+    background: var(--f-f0f1f4, #f0f1f4);
+    color: var(--t-606978, #606978);
     font-size: 12px;
     font-weight: 800;
 }
@@ -169,24 +169,24 @@
 }
 
 .correctOption {
-    background: #edf8f0;
+    background: var(--f-edf8f0, #edf8f0);
     border-color: #57a875;
-    color: #237b46;
+    color: var(--t-237b46, #237b46);
 
     .optionLetter {
-        background: #d3edda;
-        color: #237b46;
+        background: var(--f-d3edda, #d3edda);
+        color: var(--t-237b46, #237b46);
     }
 }
 
 .wrongOption {
-    background: #fff0ef;
-    border-color: #df7770;
-    color: #b43e38;
+    background: var(--f-fff0ef, #fff0ef);
+    border-color: var(--b-df7770, #df7770);
+    color: var(--t-b43e38, #b43e38);
 
     .optionLetter {
-        background: #f8d9d6;
-        color: #b43e38;
+        background: var(--f-f8d9d6, #f8d9d6);
+        color: var(--t-b43e38, #b43e38);
     }
 }
 
@@ -211,13 +211,13 @@
 }
 
 .correctFeedback {
-    background: #edf8f0;
-    color: #237b46;
+    background: var(--f-edf8f0, #edf8f0);
+    color: var(--t-237b46, #237b46);
 }
 
 .wrongFeedback {
-    background: #fff0ef;
-    color: #b43e38;
+    background: var(--f-fff0ef, #fff0ef);
+    color: var(--t-b43e38, #b43e38);
 }
 
 .challengeTotal {
@@ -227,7 +227,7 @@
     gap: 15px;
     padding: 20px;
     margin-top: 22px;
-    background: #f6f7f9;
+    background: var(--f-f6f7f9, #f6f7f9);
     border-radius: 12px;
 
     > div {
@@ -241,18 +241,18 @@
     }
 
     strong {
-        color: #303744;
+        color: var(--t-303744, #303744);
         font-size: 16px;
     }
 
     p {
         margin: 4px 0 0;
-        color: #858b96;
+        color: var(--t-858b96, #858b96);
         font-size: 12px;
     }
 
     > strong {
-        color: #8b6a36;
+        color: var(--t-8b6a36, #8b6a36);
         font-size: 20px;
         white-space: nowrap;
     }
@@ -263,9 +263,9 @@
     padding: 16px;
     text-align: center;
     border-radius: 10px;
-    background: #fff8e9;
-    border: 1px solid #efdfb9;
-    color: #896322;
+    background: var(--f-fff8e9, #fff8e9);
+    border: 1px solid var(--b-efdfb9, #efdfb9);
+    color: var(--t-896322, #896322);
     font-weight: 700;
     font-size: 14px;
 }
@@ -273,8 +273,8 @@
 .challengeEmpty {
     padding: 35px 20px;
     text-align: center;
-    background: #f8f9fb;
-    border: 1px dashed #d8dce3;
+    background: var(--f-f8f9fb, #f8f9fb);
+    border: 1px dashed var(--b-d8dce3, #d8dce3);
     border-radius: 12px;
 
     > span {
@@ -282,12 +282,12 @@
     }
 
     h3 {
-        color: #303744;
+        color: var(--t-303744, #303744);
         margin: 12px 0 6px;
     }
 
     p {
-        color: #858b96;
+        color: var(--t-858b96, #858b96);
         font-size: 13px;
     }
 }
@@ -296,8 +296,8 @@
     padding: 12px;
     margin-bottom: 15px;
     border-radius: 8px;
-    background: #fff0ef;
-    color: #b43e38;
+    background: var(--f-fff0ef, #fff0ef);
+    color: var(--t-b43e38, #b43e38);
     font-size: 13px;
 }
 

@@ -32,14 +32,14 @@
   max-width: 80%;
   padding: 10px 14px;
   border-radius: 12px;
-  background: #f1efe8;
+  background: var(--f-f1efe8, #f1efe8);
 
-  small { font-size: 11px; color: #5a6b62; }
+  small { font-size: 11px; color: var(--t-5a6b62, #5a6b62); }
   p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 
   &.is-mine {
     align-self: flex-end;
-    background: #dcebdc;
+    background: var(--f-dcebdc, #dcebdc);
   }
 }
 
@@ -52,7 +52,7 @@
     flex: 1;
     min-width: 0;
     padding: 10px 12px;
-    border: 1px solid #d9d5ca;
+    border: 1px solid var(--b-d9d5ca, #d9d5ca);
     border-radius: 8px;
     font: inherit;
   }
