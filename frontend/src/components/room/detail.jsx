@@ -40,10 +40,7 @@ export default function RoomDetails() {
 
                 setRole(currentRole);
 
-                const endpoint =
-                    currentRole === "admin" || currentRole === "gestor"
-                        ? `/rooms/backoffice/${roomId}`
-                        : `/rooms/${roomId}`;
+                const endpoint = `/rooms/${roomId}`;
 
                 const [roomResponse, pointsResponse] = await Promise.all([
                     apiFetch(endpoint, {

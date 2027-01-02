@@ -20,11 +20,10 @@ const ROLE_LABEL = {
 
 const NAV = [
   { to: "/admin", label: "Visão geral", icon: "▦" },
-  { to: "/admin/museu", label: "Museu", icon: "⌂" },
   { to: "/admin/points", label: "Pontos de interesse", icon: "◎" },
   { to: "/admin/rooms", label: "Salas", icon: "▢" },
   { to: "/admin/route", label: "Percursos", icon: "↗" },
-  { to: "/admin/satisfacao", label: "Satisfação", icon: "♡" },
+  { to: "/admin/rating", label: "Avaliações", icon: "♡" },
   { to: "/admin/shop", label: "Loja e encomendas", icon: "▣" },
   { to: "/admin/mensagens", label: "Mensagens e equipa", icon: "✉" },
   { to: "/admin/users", label: "Utilizadores", icon: "◎" },

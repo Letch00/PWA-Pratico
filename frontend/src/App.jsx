@@ -28,6 +28,7 @@ import RouteEdit from "./components/AdminPage/components/route/edit";
 import ShopAdmin from "./components/AdminPage/components/shop";
 import ShopEdit from "./components/AdminPage/components/shop/edit";
 import UsersAdmin from "./components/AdminPage/components/users"
+import RatingsAdmin from "./components/AdminPage/components/ratings";
 import CustomRoute from "./components/route/custom";
 import Challenges from "./components/challenge";
 import Cart from "./components/cart";
@@ -73,6 +74,7 @@ function App() {
                 { path: "mensagens", element: <MessagesAdmin /> },
 
                 // Reservado a perfis superiores (Admin e Gestor)
+                { path: "rating", element: managersOnly(<RatingsAdmin />) },
                 { path: "shop", element: managersOnly(<ShopAdmin />) },
                 { path: "shop/:productId", element: managersOnly(<ShopEdit />) },
                 { path: "users", element: <ProtectedRoute roles={["admin"]}><UsersAdmin /></ProtectedRoute> },

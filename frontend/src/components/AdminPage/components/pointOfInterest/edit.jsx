@@ -291,7 +291,7 @@ export default function PointOfInterestEdit() {
 
         {/* COLUNA DIREITA */}
         <div className={styles.card}>
-          <h2 className={styles.cardTitleSmallGap}>Exibição no guia</h2>
+          <h2 className={styles.cardTitleSmallGap}>Exibvvvição no guia</h2>
           <p className={styles.helperText}>Formato da apresentação</p>
           <div className={styles.layoutsList}>
             {LAYOUTS.map((l) => (

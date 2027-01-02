@@ -12,6 +12,53 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [qrUser, setQrUser] = useState({ name: '', password: '' });
+  const emptyForm = { currentPassword: '', newPassword: '', confirmPassword: '' };
+  const [showPassword, setShowPassword] = useState(false);
+  const [form, setForm] = useState(emptyForm);
+  const [feedback, setFeedback] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const handlePassword = async (e) => {
+    e.preventDefault();
+    setFeedback(null);
+
+    if (form.newPassword !== form.confirmPassword) {
+      setFeedback({ ok: false, text: 'A confirmação não é igual à nova palavra-passe.' });
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const response = await fetch('/api/users/perfil/password', {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentPassword: form.currentPassword,
+          newPassword: form.newPassword,
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.message || 'Não foi possível alterar a palavra-passe');
+      }
+
+      // o QR de login leva a password, por isso tem de ser atualizado
+      const newQrUser = { name: user.username, password: form.newPassword };
+      sessionStorage.setItem('qrLogin', JSON.stringify(newQrUser));
+      setQrUser(newQrUser);
+
+      setForm(emptyForm);
+      setShowPassword(false);
+      setFeedback({ ok: true, text: 'Palavra-passe alterada com sucesso.' });
+    } catch (err) {
+      setFeedback({ ok: false, text: err.message });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   useEffect(() => {
     if (!isLogged) {
@@ -113,6 +160,69 @@ export default function ProfilePage() {
                   </div>
                 </div>
 
+                {feedback && (
+                  <p className={feedback.ok ? styles.successAlert : styles.errorAlert}>
+                    {feedback.text}
+                  </p>
+                )}
+
+                {showPassword && (
+                  <form className={styles.fields} onSubmit={handlePassword}>
+                    <label className={styles.fieldRow}>
+                      <span className={styles.fieldLabel}>Palavra-passe atual</span>
+                      <input
+                        type="password"
+                        name="currentPassword"
+                        className={styles.input}
+                        value={form.currentPassword}
+                        onChange={handleChange}
+                        autoComplete="current-password"
+                        required
+                      />
+                    </label>
+                    <label className={styles.fieldRow}>
+                      <span className={styles.fieldLabel}>Nova palavra-passe</span>
+                      <input
+                        type="password"
+                        name="newPassword"
+                        className={styles.input}
+                        value={form.newPassword}
+                        onChange={handleChange}
+                        autoComplete="new-password"
+                        minLength={6}
+                        required
+                      />
+                    </label>
+                    <label className={styles.fieldRow}>
+                      <span className={styles.fieldLabel}>Confirmar nova palavra-passe</span>
+                      <input
+                        type="password"
+                        name="confirmPassword"
+                        className={styles.input}
+                        value={form.confirmPassword}
+                        onChange={handleChange}
+                        autoComplete="new-password"
+                        required
+                      />
+                    </label>
+                    <button type="submit" className={styles.btnEdit} disabled={saving}>
+                      {saving ? 'A guardar...' : 'Guardar palavra-passe'}
+                    </button>
+                  </form>
+                )}
+
+                <button
+                  type="button"
+                  className={styles.btnEdit}
+                  onClick={() => {
+                    setShowPassword(!showPassword);
+                    setForm(emptyForm);
+                    setFeedback(null);
+                  }}
+                >
+                  {showPassword ? 'Cancelar' : 'Alterar palavra-passe'}
+                </button>
+
                 <div className={styles.qrCodeContainer}>
                   <h2>Qr code to login</h2>
                   {qrUser.password ? (
@@ -123,8 +233,6 @@ export default function ProfilePage() {
                     </p>
                   )}
                 </div>
-
-                <button className={styles.btnEdit}>Editar perfil</button>
               </section>
             )}
           </>

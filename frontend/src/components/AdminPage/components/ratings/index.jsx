@@ -1,5 +1,6 @@
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { UsersContext } from "../../../../contexts/UsersProvider/UsersContext";
 import { apiFetch } from "../../../../services/api/config";
 import styles from "./styles.module.scss";
 
@@ -8,6 +9,7 @@ export default function RatingsAdmin() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [deleting, setDeleting] = useState(null);
+    const { role } = useContext(UsersContext);
 
     async function getRatings() {
         try {
@@ -142,7 +144,7 @@ export default function RatingsAdmin() {
                                 <th>Classificação global</th>
                                 <th>Clareza</th>
                                 <th>Comentário</th>
-                                <th>Ações</th>
+                                {role === "admin" && <th>Ações</th>}
                             </tr>
                         </thead>
 
@@ -174,17 +176,19 @@ export default function RatingsAdmin() {
                                         {rating.message || "Sem comentário"}
                                     </td>
 
-                                    <td>
-                                        <button
-                                            className={styles.ratingDelete}
-                                            onClick={() => deleteRating(rating._id)}
-                                            disabled={deleting === rating._id}
-                                        >
-                                            {deleting === rating._id
-                                                ? "A apagar..."
-                                                : "Apagar"}
-                                        </button>
-                                    </td>
+                                    {role === "admin" && (
+                                        <td>
+                                            <button
+                                                className={styles.ratingDelete}
+                                                onClick={() => deleteRating(rating._id)}
+                                                disabled={deleting === rating._id}
+                                            >
+                                                {deleting === rating._id
+                                                    ? "A apagar..."
+                                                    : "Apagar"}
+                                            </button>
+                                        </td>
+                                    )}
 
                                 </tr>
                             ))}
