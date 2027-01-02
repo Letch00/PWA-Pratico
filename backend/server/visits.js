@@ -362,6 +362,19 @@ function VisitsRouter() {
           published: true
         }).populate("point", "title");
 
+        // agrupar por percurso: percursos publicados (ou o escolhido) com pontos já visitados
+        const found = await Route.find({
+          points: { $in: session.visitedPoints },
+          $or: [{ published: true }, { _id: session.route }]
+        });
+        const routes = await Promise.all(found.map(async (route) => ({
+          _id: route._id,
+          name: route.name,
+          points: route.points,
+          totalChallenges: await Challenge.countDocuments({ point: { $in: route.points }, published: true }),
+          badge: session.badges.some((b) => b.route.toString() === route._id.toString())
+        })));
+
         // Nunca enviar correctAnswer ao frontend
         const result = challenges.map(challenge => ({
           _id: challenge._id,
@@ -373,6 +386,7 @@ function VisitsRouter() {
 
         res.status(200).send({
           challenges: result,
+          routes,
           total: result.length,
           totalScore: session.totalScore,
           answered: session.answeredChallenges.map((a) => ({

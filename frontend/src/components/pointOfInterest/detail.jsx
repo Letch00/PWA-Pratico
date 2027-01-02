@@ -117,6 +117,15 @@ export default function PointOfInterestDetails() {
         `${window.location.origin}/pointsOfInterest/${pointId}`
     )}`;
 
+    const downloadQr = async () => {
+        const blob = await (await fetch(qrUrl)).blob();
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `qr-ponto-${pointId}.png`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+    };
+
     return (
         <div className={styles.pageLayout}>
             <Sidebar />
@@ -209,7 +218,9 @@ export default function PointOfInterestDetails() {
                                 <h3>Código QR</h3>
                                 <img src={qrUrl} alt="Código QR desta página" width="150" height="150" />
                                 <p>
-                                    <a href={qrUrl} target="_blank" rel="noreferrer">Abrir o QR para guardar</a>
+                                    <button type="button" className="btn btn-outline-secondary btn-sm" onClick={downloadQr}>
+                                        Descarregar QR
+                                    </button>
                                 </p>
                             </div>
 

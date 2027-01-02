@@ -23,6 +23,7 @@ const NAV = [
   { to: "/admin/points", label: "Pontos de interesse", icon: "◎" },
   { to: "/admin/rooms", label: "Salas", icon: "▢" },
   { to: "/admin/route", label: "Percursos", icon: "↗" },
+  { to: "/admin/challenges", label: "Desafios", icon: "◆" },
   { to: "/admin/rating", label: "Avaliações", icon: "♡" },
   { to: "/admin/shop", label: "Loja e encomendas", icon: "▣" },
   { to: "/admin/mensagens", label: "Mensagens e equipa", icon: "✉" },

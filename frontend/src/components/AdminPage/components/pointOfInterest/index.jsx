@@ -18,31 +18,42 @@ async function api(path, options = {}) {
 export default function PointOfInterestAdmin() {
   const [points, setPoints] = useState([]);
   const [rooms, setRooms] = useState({});
-  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [filters, setFilters] = useState({ search: "", room: "", category: "", published: "", sort: "title" });
+  const [page, setPage] = useState(1);
+  const [info, setInfo] = useState({ total: 0, hasMore: false });
+
+  // qualquer filtro novo volta à primeira página
+  const changeFilter = (e) => {
+    setFilters({ ...filters, [e.target.name]: e.target.value });
+    setPage(1);
+  };
 
   useEffect(() => {
-    Promise.all([
-      api("/points/backoffice?limit=100"),
-      api("/rooms?limit=100"),
-    ])
-      .then(([p, r]) => {
-        setPoints(p.data || []);
-        const map = {};
-        (r.data || []).forEach((room) => (map[room._id] = room));
-        setRooms(map);
-      })
-      .finally(() => setLoading(false));
+    api("/rooms?limit=100").then((r) => {
+      const map = {};
+      (r.data || []).forEach((room) => (map[room._id] = room));
+      setRooms(map);
+    });
   }, []);
 
-  const filteredPoints = points.filter((p) => {
-    const q = search.toLowerCase();
-    if (!q) return true;
-    return (
-      (p.title || "").toLowerCase().includes(q) ||
-      (p.category || "").toLowerCase().includes(q)
-    );
-  });
+  useEffect(() => {
+    let active = true; // ignora respostas antigas
+    const params = new URLSearchParams({ ...filters, page, limit: 10 });
+
+    setLoading(true);
+    api(`/points/backoffice?${params}`)
+      .then((p) => {
+        if (!active) return;
+        setPoints(p.data || []);
+        setInfo(p.pagination);
+      })
+      .finally(() => active && setLoading(false));
+
+    return () => {
+      active = false;
+    };
+  }, [filters, page]);
 
   return (
     <div className={styles.page}>
@@ -52,22 +63,29 @@ export default function PointOfInterestAdmin() {
         Consulte os conteúdos do guia, a sala associada e o estado de publicação.
       </p>
 
-      <div className={styles.searchBar}>
-        <input
-          type="search"
-          placeholder="Pesquisar por título ou sala"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className={styles.searchInput}
-        />
-        <button type="button" className={styles.btnPrimaryLarge}>
-          Pesquisar
-        </button>
+      <div className="d-flex flex-wrap gap-2 mb-3">
+        <input type="search" name="search" placeholder="Pesquisar por título ou descrição" aria-label="Pesquisar" value={filters.search} onChange={changeFilter} className="form-control w-auto flex-grow-1" />
+        <select name="room" aria-label="Sala" value={filters.room} onChange={changeFilter} className="form-select w-auto">
+          <option value="">Todas as salas</option>
+          {Object.values(rooms).map((r) => <option key={r._id} value={r._id}>{r.name}</option>)}
+        </select>
+        <input name="category" placeholder="Categoria" aria-label="Categoria" value={filters.category} onChange={changeFilter} className="form-control w-auto" />
+        <select name="published" aria-label="Estado" value={filters.published} onChange={changeFilter} className="form-select w-auto">
+          <option value="">Todos os estados</option>
+          <option value="true">Publicado</option>
+          <option value="false">Rascunho</option>
+        </select>
+        <select name="sort" aria-label="Ordenar" value={filters.sort} onChange={changeFilter} className="form-select w-auto">
+          <option value="title">Título A-Z</option>
+          <option value="-title">Título Z-A</option>
+          <option value="category">Categoria</option>
+          <option value="recent">Mais recentes</option>
+        </select>
       </div>
 
       <div className={styles.cardCompact}>
         <h2 className={styles.tableSectionTitle}>
-          Pontos de interesse registadas ({filteredPoints.length})
+          Pontos de interesse registados ({info.total})
         </h2>
 
         <Link
@@ -90,7 +108,7 @@ export default function PointOfInterestAdmin() {
               </tr>
             </thead>
             <tbody>
-              {filteredPoints.map((p) => {
+              {points.map((p) => {
                 const room = rooms[p.room];
                 return (
                   <tr key={p._id} className={styles.tr}>
@@ -121,6 +139,12 @@ export default function PointOfInterestAdmin() {
             </tbody>
           </table>
         )}
+
+        <div className="d-flex align-items-center gap-3 mt-3">
+          <button type="button" className="btn btn-outline-secondary btn-sm" disabled={page === 1} onClick={() => setPage(page - 1)}>Anterior</button>
+          <span>Página {page}</span>
+          <button type="button" className="btn btn-outline-secondary btn-sm" disabled={!info.hasMore} onClick={() => setPage(page + 1)}>Seguinte</button>
+        </div>
       </div>
     </div>
   );

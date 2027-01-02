@@ -1,12 +1,13 @@
+import FileUpload from "../../../FileUpload";
 import { useContext, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { UsersContext } from "../../../../contexts/UsersProvider/UsersContext";
 import { api } from "../../api";
 
-// serve para criar (/admin/loja/novo) e para editar (/admin/loja/:productId)
+// serve para criar (/admin/shop/new) e para editar (/admin/shop/:productId)
 export default function ShopEdit() {
   const { productId } = useParams();
-  const isNew = productId === "novo";
+  const isNew = productId === "new";
   const navigate = useNavigate();
   const { role } = useContext(UsersContext);
 
@@ -60,7 +61,7 @@ export default function ShopEdit() {
         navigate("/admin/shop");
       } else {
         await api(`/products/${productId}`, { method: "PUT", body: JSON.stringify(body) });
-        setMessage({ ok: true, text: "Alterações guardadas com sucesso." });
+        navigate("/admin/shop");
       }
     } catch (error) {
       setMessage({ ok: false, text: error.message });
@@ -108,6 +109,7 @@ export default function ShopEdit() {
           <span>Imagem (URL)</span>
           <input type="text" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} />
         </label>
+          <FileUpload label="Carregar imagem" onUpload={(url) => setForm((f) => ({ ...f, image: url }))} />
 
         <label className="ga-field">
           <span>Preço (€)</span>

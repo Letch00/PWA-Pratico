@@ -6,7 +6,7 @@ import { api } from "../../api";
 // serve para criar (/admin/route/novo) e para editar (/admin/route/:routeId)
 export default function RouteEdit() {
   const { routeId } = useParams();
-  const isNew = routeId === "novo";
+  const isNew = routeId === "new";
   const navigate = useNavigate();
   const { role } = useContext(UsersContext);
 

@@ -13,9 +13,15 @@ let MessageAPI = require('./server/message');
 
 const express = require('express');
 
+let UploadAPI = require('./server/upload');
+
+let ChallengeAPI = require('./server/challenge');
+
 function init(io) {
     let api = express();
 
+    api.use('/upload', UploadAPI());
+    api.use('/challenges', ChallengeAPI());
     api.use('/auth', AuthAPI());
     api.use('/users', UsersAPI(io));
     api.use('/rooms', RoomAPI());

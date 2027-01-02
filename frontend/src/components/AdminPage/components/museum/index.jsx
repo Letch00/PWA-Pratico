@@ -1,3 +1,4 @@
+import FileUpload from "../../../FileUpload";
 import { useEffect, useState } from "react";
 import { api } from "../../api";
 
@@ -65,6 +66,7 @@ export default function MuseumAdmin() {
           <input type="text" value={form.hourAvailable} onChange={(e) => setForm({ ...form, hourAvailable: e.target.value })} required /></label>
         <label className="ga-field"><span>Imagem (URL)</span>
           <input type="text" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} required /></label>
+          <FileUpload label="Carregar imagem" onUpload={(url) => setForm((f) => ({ ...f, image: url }))} />
         <label className="ga-field"><span>Email</span>
           <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /></label>
         <label className="ga-field"><span>Telefone</span>

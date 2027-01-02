@@ -6,6 +6,7 @@ const Challenges = require("../data/challenge");
 const Users = require("../data/users");
 const scopes = require("../data/users/scopes");
 const VerifyToken = require("../middleware/token");
+const search = require("../middleware/search");
 const pagination = require("../middleware/pagination");
 
 function PointRouter() {
@@ -22,10 +23,11 @@ function PointRouter() {
     Users.autorize([scopes.Admin, scopes.Gestor, scopes.Utilizador]),
     pagination,
     function (req, res) {
+      const { filter, sort } = search(req.query);
       // o Utilizador só vê (e edita) rascunhos
-      const filter = req.roleUser === scopes.Utilizador ? { published: false } : {};
+      if (req.roleUser === scopes.Utilizador) filter.published = false;
 
-      Points.findAll(req.pagination, filter)
+      Points.findAll({ ...req.pagination, sort }, filter)
         .then((result) => res.status(200).send(result))
         .catch((err) => res.status(500).send({ message: err }));
     }
@@ -49,11 +51,11 @@ function PointRouter() {
   router
     .route("/")
     .get(pagination, function (req, res) {
-      let filter = { published: true };
-      if (req.query.room) filter.room = req.query.room;
-      if (req.query.category) filter.category = req.query.category;
+      const { filter, sort } = search(req.query);
+      // os visitantes nunca veem rascunhos
+      filter.published = true;
 
-      Points.findAll(req.pagination, filter)
+      Points.findAll({ ...req.pagination, sort }, filter)
         .then((result) => res.status(200).send(result))
         .catch((err) => res.status(500).send({ message: err }));
     })

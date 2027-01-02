@@ -151,17 +151,18 @@ export default function ShopAdmin() {
 
           <button
             type="button"
-            className={styles.refreshButton}
+            className="btn btn-outline-secondary btn-sm"
             onClick={loadData}
           >
             Atualizar
           </button>
         </div>
 
-        <div className={styles.filters}>
+        <div className="d-flex flex-wrap align-items-end gap-3 mb-2">
           <label>
             Estado
             <select
+              className="form-select"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
             >
@@ -179,6 +180,7 @@ export default function ShopAdmin() {
             Desde
             <input
               type="date"
+              className="form-control"
               value={from}
               max={to || undefined}
               onChange={(e) => setFrom(e.target.value)}
@@ -189,6 +191,7 @@ export default function ShopAdmin() {
             Até
             <input
               type="date"
+              className="form-control"
               value={to}
               min={from || undefined}
               onChange={(e) => setTo(e.target.value)}
@@ -197,7 +200,7 @@ export default function ShopAdmin() {
 
           <button
             type="button"
-            className={styles.clearButton}
+            className="btn btn-outline-secondary"
             onClick={() => {
               setStatus("");
               setFrom("");
@@ -254,7 +257,7 @@ export default function ShopAdmin() {
 
                   <td>
                     <select
-                      className={styles.select}
+                      className="form-select form-select-sm"
                       value={order.status}
                       onChange={(e) =>
                         changeStatus(order._id, e.target.value)

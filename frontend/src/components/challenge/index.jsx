@@ -1,11 +1,18 @@
 
 import { useEffect, useState } from "react";
+import Sidebar from "../sidebar";
+import Header from "../Header";
+import layout from "../HomePage/styles.module.scss";
+import styles from "./styles.module.scss";
 import { apiFetch } from "../../services/api/config";
 import { getSessionCredentials } from "../../services/api/visit";
 
 export default function Challenges({ pointId }) {
   const [challenges, setChallenges] = useState([]);
   const [results, setResults] = useState({});
+  const [routes, setRoutes] = useState([]);
+  const [chosen, setChosen] = useState({});
+  const [version, setVersion] = useState(0);
   const [totalScore, setTotalScore] = useState(0);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -34,10 +41,16 @@ export default function Challenges({ pointId }) {
         // Mostrar apenas os desafios deste ponto
         const pointChallenges = data.challenges.filter(
           (challenge) =>
-            String(challenge.point?._id) === String(pointId)
+            // sem pointId (página /challenges) mostra todos os desbloqueados
+            !pointId || String(challenge.point?._id) === String(pointId)
         );
 
         setChallenges(pointChallenges);
+        // recupera as respostas e a pontuação depois de atualizar a página
+        setResults(Object.fromEntries((data.answered || []).map((a) => [a.challenge, a.correct])));
+        setTotalScore(data.totalScore || 0);
+        setChosen(Object.fromEntries((data.answered || []).map((a) => [a.challenge, a.answer])));
+        setRoutes(data.routes || []);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -46,7 +59,7 @@ export default function Challenges({ pointId }) {
     }
 
     load();
-  }, [pointId]);
+  }, [pointId, version]);
 
   async function answer(challengeId, index) {
     try {
@@ -74,47 +87,83 @@ export default function Challenges({ pointId }) {
       }));
 
       setTotalScore(data.totalScore);
+      setChosen((old) => ({ ...old, [challengeId]: index }));
+      // volta a pedir os dados para atualizar a distinção do percurso
+      setVersion((v) => v + 1);
       setError("");
     } catch (err) {
       setError(err.message);
     }
   }
 
-  if (loading) return <p>A carregar desafios...</p>;
-
-  if (error) return <p>{error}</p>;
-
-  if (challenges.length === 0) {
-    return <p>Este ponto de interesse não tem desafios.</p>;
-  }
-
-  return (
-    <section>
-      <h2>Desafio deste ponto de interesse</h2>
-
-      {challenges.map((c) => (
-        <div key={c._id}>
-          <h3>{c.question}</h3>
-
+  const card = (c) => {
+    const done = results[c._id] !== undefined;
+    return (
+      <article key={c._id} className={styles.card}>
+        <span className={styles.meta}>{c.point?.title} · {c.score} pontos</span>
+        <h4 className={styles.question}>{c.question}</h4>
+        <div className={styles.options}>
           {c.options.map((option, index) => (
             <button
               key={index}
-              disabled={results[c._id] !== undefined}
+              type="button"
+              disabled={done}
               onClick={() => answer(c._id, index)}
+              className={`${styles.option} ${done && chosen[c._id] === index ? (results[c._id] ? styles.right : styles.wrong) : ""}`}
             >
               {option}
             </button>
           ))}
-
-          {results[c._id] !== undefined && (
-            <p>
-              {results[c._id] ? "Certo!" : "Errado."}
-            </p>
-          )}
         </div>
-      ))}
+        {done && <p className={styles.result}>{results[c._id] ? "✅ Certo!" : "❌ Errado."}</p>}
+      </article>
+    );
+  };
 
-      <p>Pontuação: {totalScore}</p>
-    </section>
+  const message = loading && !challenges.length ? "A carregar desafios..."
+    : error || (challenges.length ? "" : pointId
+      ? "Este ponto de interesse não tem desafios."
+      : "Ainda não há desafios: começa um percurso e marca um ponto como visitado.");
+
+  // na página de um ponto mostra só os desafios desse ponto
+  if (pointId) {
+    return (
+      <section className={styles.list}>
+        <h2>Desafio deste ponto</h2>
+        {message && <p>{message}</p>}
+        {challenges.map(card)}
+        <p className={styles.score}>Pontuação total: {totalScore}</p>
+      </section>
+    );
+  }
+
+  return (
+    <div className={layout.museumLayout}>
+      <Sidebar />
+      <main className={layout.mainContent}>
+        <Header />
+        <section className={styles.list}>
+          <h2>Os teus desafios</h2>
+          <p className={styles.score}>Pontuação total: {totalScore}</p>
+          {message && <p>{message}</p>}
+          {routes.map((route) => {
+            const own = challenges.filter((c) => route.points.includes(c.point?._id));
+            if (!own.length) return null;
+            const answered = own.filter((c) => results[c._id] !== undefined).length;
+            return (
+              <div key={route._id} className={styles.route}>
+                <h3>{route.name}</h3>
+                <p className={styles.meta}>{answered} de {route.totalChallenges} desafios respondidos</p>
+                <progress className={styles.progress} value={answered} max={route.totalChallenges} />
+                {route.badge && <p className={styles.badge}>🏅 Percurso concluído</p>}
+                {own.map(card)}
+              </div>
+            );
+          })}
+          {/* desafios de pontos que não estão em nenhum percurso */}
+          {challenges.filter((c) => !routes.some((r) => r.points.includes(c.point?._id))).map(card)}
+        </section>
+      </main>
+    </div>
   );
 }

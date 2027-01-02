@@ -25,10 +25,10 @@ function PointOfInterestService(PoiModel) {
   }
 
   function findAll(pagination, filter = {}) {
-    const { limit, skip } = pagination;
+    const { limit, skip, sort } = pagination;
 
     return new Promise(function (resolve, reject) {
-      PoiModel.find(filter, {}, { skip, limit }, function (err, points) {
+      PoiModel.find(filter, {}, { skip, limit, sort }, function (err, points) {
         if (err) reject(err);
         resolve(points);
       });

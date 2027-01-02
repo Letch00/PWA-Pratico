@@ -1,3 +1,4 @@
+import FileUpload from "../../../FileUpload";
 import { useEffect, useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { UsersContext } from "../../../../contexts/UsersProvider/UsersContext";
@@ -230,6 +231,8 @@ export default function PointOfInterestNew() {
                 className={styles.input}
               />
             </label>
+          <FileUpload label="Carregar imagem" onUpload={(url) => setForm((f) => ({ ...f, image: url }))} />
+          <FileUpload label="Anexar PDF" accept="application/pdf" onUpload={(url, name) => setForm((f) => ({ ...f, documents: [f.documents, `${name.replaceAll("|", "-")}|${url}`].filter(Boolean).join("\n") }))} />
 
             <label className={styles.field}>
               <span className={styles.label}>Galeria (um URL por linha)</span>

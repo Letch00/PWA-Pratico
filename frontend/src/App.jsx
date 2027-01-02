@@ -37,6 +37,7 @@ import RoomDetail from "./components/room/detail";
 import Orders from "./components/orders";
 import Messages from "./components/messages";
 import MessagesAdmin from "./components/AdminPage/components/messages";
+import ChallengesAdmin from "./components/AdminPage/components/challenges";
 import ChatNotifications from "./components/chatNotifications";
 
 
@@ -55,7 +56,7 @@ function App() {
         {
             path: "/admin",
             element: (
-                <ProtectedRoute roles={MANAGERS}>
+                <ProtectedRoute roles={TEAM}>
                     <SideBar />
                 </ProtectedRoute>
             ),
@@ -71,6 +72,7 @@ function App() {
                 { path: "rooms/:roomId", element: <RoomEdit /> },
                 { path: "route", element: <RouteAdmin /> },
                 { path: "route/:routeId", element: <RouteEdit /> },
+                { path: "challenges", element: <ChallengesAdmin /> },
                 { path: "mensagens", element: <MessagesAdmin /> },
 
                 // Reservado a perfis superiores (Admin e Gestor)
