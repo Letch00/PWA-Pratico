@@ -5,6 +5,7 @@ function RatingService(RatingModel) {
         find,
         average,
         findBySession,
+        remove,
     };
 
     function create(rating) {
@@ -85,6 +86,10 @@ function RatingService(RatingModel) {
         });
     });
 }
+
+    function remove(id) {
+        return RatingModel.findByIdAndDelete(id);
+    }
 
     return service;
 }

@@ -11,6 +11,7 @@ function UserService(UserModel) {
     findAll,
     update,
     findUserById,
+    changePassword,
     autorize,
   };
 
@@ -85,6 +86,21 @@ function createToken(user) {
 
   function findUserById(id) {
     return UserModel.findById(id, { password: 0 });
+  }
+
+  function changePassword(id, currentPassword, newPassword) {
+    return UserModel.findById(id).then((user) => {
+      if (!user) return Promise.reject("Utilizador não encontrado");
+
+      return bcrypt.compare(currentPassword, user.password).then((match) => {
+        if (!match) return Promise.reject("A palavra-passe atual está errada");
+
+        return bcrypt.hash(newPassword, config.saltRounds || 10).then((hashedPassword) => {
+          user.password = hashedPassword;
+          return user.save();
+        });
+      });
+    });
   }
 
 function autorize(scopes) {

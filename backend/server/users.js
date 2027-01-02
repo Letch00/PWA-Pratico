@@ -28,6 +28,29 @@ const UsersRouter = (io) => {
     }
   );
 
+  // cada utilizador autenticado muda apenas a sua própria password (o id vem do token)
+  router.route("/perfil/password").put(
+    Users.autorize([scopes.Admin, scopes.Gestor, scopes.Utilizador]),
+    function (req, res) {
+      const { currentPassword, newPassword } = req.body;
+
+      if (typeof currentPassword !== "string" || typeof newPassword !== "string" || !currentPassword) {
+        return res.status(400).send({ message: "Preenche a palavra-passe atual e a nova" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).send({ message: "A nova palavra-passe tem de ter pelo menos 6 caracteres" });
+      }
+
+      Users.changePassword(req.id, currentPassword, newPassword)
+        .then(() => res.status(200).send({ message: "Palavra-passe alterada" }))
+        .catch((err) => {
+          const message = typeof err === "string" ? err : "Não foi possível alterar a palavra-passe";
+          res.status(400).send({ message });
+        });
+    }
+  );
+
   router.route("/:userId/approve").put(
     Users.autorize([scopes.Admin]),
     function (req, res, next) {

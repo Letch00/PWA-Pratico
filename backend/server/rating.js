@@ -5,6 +5,8 @@ const Ratings = require("../data/ratings");
 const VerifyToken = require("../middleware/token");
 const pagination = require("../middleware/pagination");
 const Sessions = require("../data/visitorSession");
+const Users = require("../data/users");
+const scopes = require("../data/users/scopes");
 
 function RatingRouter() {
   let router = express();
@@ -53,6 +55,16 @@ function RatingRouter() {
   router.route("/average").get(function (req, res) {
     Ratings.average()
       .then((result) => res.status(200).send(result))
+      .catch((err) => res.status(500).send({ message: err }));
+  });
+
+  // só o Administrador apaga avaliações
+  router.route("/:ratingId").delete(auth, Users.autorize([scopes.Admin]), function (req, res) {
+    Ratings.remove(req.params.ratingId)
+      .then((rating) => {
+        if (!rating) return res.status(404).send({ message: "Rating not found" });
+        res.status(200).send({ removed: true });
+      })
       .catch((err) => res.status(500).send({ message: err }));
   });
 
